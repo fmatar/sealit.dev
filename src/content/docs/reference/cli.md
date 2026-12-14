@@ -1,9 +1,9 @@
 ---
-title: CLI Reference
-description: Complete 22-command reference generated directly from sealit-engine.mjs --help (v0.0.7).
+title: CLI Reference (Under the Hood)
+description: Complete 22-command engine reference invoked automatically by Sealit's 6 agent skills and CI pipelines (v0.0.7).
 ---
 
-> Auto-synced from `sealit-engine.mjs --help` (**v0.0.7**). Every command supports `--json` for machine-readable output and `--verbose` for detailed diagnostic logs.
+> **Day-to-day tip:** Most engineers never run these commands manually — run `npx --yes @sealit/cli init --sshsig` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v0.0.7**).
 
 ## Full Command Reference
 

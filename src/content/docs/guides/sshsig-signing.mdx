@@ -1,0 +1,80 @@
+---
+title: Zero-Secret SSHSIG Signing
+description: Sign merge receipts with your personal SSH key (TouchID / FIDO2-SK) backed by .agent/allowed_signers so CI requires zero shared signing secrets.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Sealit supports two cryptographic signing modes:
+- **Hardened `SSHSIG` (recommended)**: Signs receipts with your personal OpenSSH key (TouchID / Secretive / FIDO2-SK / `ssh-add -c`) verified against `.agent/allowed_signers` committed on the protected base branch. **CI requires zero signing secrets**, and an AI agent running in your local shell cannot forge your hardware/passphrase-backed signature.
+- **Standard `HMAC-SHA256`**: Uses a shared secret in `.agent/.receipt-key` (gitignored, `0600`) and CI secret `SEALIT_RECEIPT_KEY`. Good for quick solo adoption, but protects against accidental agent shortcuts rather than an untrusted local process reading `.agent/.receipt-key`.
+
+## 1. Enable SSHSIG in One Step
+
+<Tabs>
+  <TabItem label="In Your Agent">
+
+Ask Claude Code or Antigravity:
+
+```text
+/sealit init --sshsig
+```
+
+(Or specify a key explicitly: `/sealit init --ssh-key ~/.ssh/id_ed25519_sk.pub`)
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+# Auto-detects git user.signingkey, ~/.ssh/id_ed25519.pub, or ~/.ssh/id_ecdsa.pub
+npx --yes @sealit/cli init --sshsig
+
+# Or pass an explicit public key path
+npx --yes @sealit/cli init --ssh-key ~/.ssh/id_ed25519_sk.pub
+```
+
+  </TabItem>
+</Tabs>
+
+This creates `.agent/allowed_signers` scoped strictly to the `sealit-receipt` namespace and skips `.agent/.receipt-key`:
+
+```text
+# .agent/allowed_signers
+@alice namespaces="sealit-receipt" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI...
+```
+
+## 2. Point Git or Env at Your Private Key
+
+```bash
+# Option A: Reuse your Git SSH signing key (recommended)
+git config gpg.format ssh
+git config user.signingkey ~/.ssh/id_ed25519
+
+# Option B: Dedicated environment variable
+export SEALIT_SIGNING_KEY=~/.ssh/id_ed25519
+```
+
+Then ask your agent `/sealit doctor` and confirm:
+
+```text
+Receipt Key   : sshsig (.agent/allowed_signers, 1 signer(s), signing key configured)
+```
+
+When your agent finishes `/sealit-flow` or `/sealit-gate` and you confirm sealing the receipt, OpenSSH signs the canonical receipt payload using your key (triggering TouchID / FIDO2 tap if configured).
+
+## 3. Key Rotation & Revocation
+
+OpenSSH `allowed_signers` supports `valid-before` and `valid-after` windows natively:
+
+```text
+@alice namespaces="sealit-receipt",valid-before="20260601000000Z" ssh-ed25519 AAAA...old...
+@alice namespaces="sealit-receipt",valid-after="20260515000000Z"  ssh-ed25519 AAAA...new...
+```
+
+- **Active PRs** verify against **current wall-clock time** — revoked/expired keys fail immediately even if `issuedAt` is backdated.
+- **Historical commits** already merged on `develop`/`main` verify in UTC against their recorded timestamp (`-O verify-time=...Z`), preserving full historical ledger integrity across key rotations.
+
+## 4. Security Properties
+- **Anti-Downgrade**: Once `.agent/allowed_signers` exists on `origin/<base>`, HMAC receipts are rejected even if `SEALIT_RECEIPT_KEY` is still configured.
+- **No PR-Injected Signers**: Verifiers always read `.agent/allowed_signers` from `origin/<base>` (bootstrap from the PR branch is only allowed on a brand-new repo with 0 prior receipts, no HMAC key, and no `EPOCH_CHECKPOINT`).
+- **Principal Binding**: The receipt's `reviewer` is cryptographically bound to the verified SSH principal.

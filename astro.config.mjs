@@ -54,6 +54,7 @@ export default defineConfig({
         {
           label: 'Guides',
           items: [
+            { label: 'Prompt Playbook (Daily Flow)', slug: 'guides/prompt-playbook' },
             { label: 'AI Agents & 6 Skills', slug: 'guides/ai-agents-and-skills' },
             { label: 'Zero-Secret SSHSIG Signing', slug: 'guides/sshsig-signing' },
             { label: 'GitHub Actions CI', slug: 'guides/ci-github-actions' },
@@ -67,7 +68,7 @@ export default defineConfig({
         {
           label: 'Reference',
           items: [
-            { label: 'CLI Reference', slug: 'reference/cli' },
+            { label: 'CLI Reference (Under the Hood)', slug: 'reference/cli' },
             { label: 'Configuration Schema', slug: 'reference/configuration' },
             { label: 'Canonical Skills', slug: 'reference/skills' },
             { label: 'Receipt & Ledger Format', slug: 'reference/receipt-and-ledger' },

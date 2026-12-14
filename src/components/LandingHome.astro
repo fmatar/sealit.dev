@@ -4,29 +4,35 @@ import ReceiptInspector from './ReceiptInspector.astro';
 <div class="sealit-home">
   <section class="sealit-hero-grid">
     <div>
-      <div class="sealit-eyebrow">Alignment &amp; Proof Kernel &middot; Zero Dependencies</div>
+      <div class="sealit-eyebrow">Prompt-First Agent Kernel &middot; Zero Dependencies</div>
       <h1 class="sealit-headline">
         AI agents love saying <em>&ldquo;all tests pass.&rdquo;</em> Sealit makes them prove it before merge.
       </h1>
       <p class="sealit-lead">
-        Wrap Claude Code, Cursor, Codex, Antigravity, and GitHub Copilot in mechanical checks — Spec/ADR drift guards, measured diff coverage &amp; mutation testing, and OpenSSH <code>SSHSIG</code> merge receipts verified in CI <strong>before</strong> untrusted PR code ever runs.
+        Run <code>init</code> once, then live in <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, <strong>Codex</strong>, or <strong>Copilot</strong>. Drive delivery with <code>/sealit-flow</code> while Sealit mechanically enforces Spec/ADR alignment, diff coverage &amp; mutation gates, and OpenSSH <code>SSHSIG</code> receipts verified in CI <strong>before</strong> PR code ever runs.
       </p>
 
-      <div class="sealit-install-bar">
-        <span class="sealit-install-cmd"><span class="prompt">$</span>npx --yes @sealit/cli init --sshsig</span>
-        <button class="sealit-copy-btn" type="button" data-copy="npx --yes @sealit/cli init --sshsig">Copy</button>
+      <div class="sealit-two-step">
+        <div class="sealit-install-bar">
+          <span class="sealit-install-cmd"><span class="step-tag">1. Once</span><span class="prompt">$</span>npx --yes @sealit/cli init --sshsig</span>
+          <button class="sealit-copy-btn" type="button" data-copy="npx --yes @sealit/cli init --sshsig">Copy</button>
+        </div>
+        <div class="sealit-install-bar sealit-prompt-bar">
+          <span class="sealit-install-cmd"><span class="step-tag">2. Daily</span><span class="prompt">&rsaquo;</span>/sealit-flow Add rate limiting to POST /api/login</span>
+          <button class="sealit-copy-btn" type="button" data-copy="/sealit-flow Add rate limiting to POST /api/login">Copy</button>
+        </div>
       </div>
 
       <div class="sealit-cta-row">
         <a class="sealit-btn-primary" href="/getting-started/quickstart/">Get Started in 60s &rarr;</a>
-        <a class="sealit-btn-secondary" href="/security/threat-model/">Read the Threat Model</a>
+        <a class="sealit-btn-secondary" href="/guides/prompt-playbook/">Prompt Playbook</a>
         <a class="sealit-btn-secondary" href="/llms.txt">llms.txt</a>
       </div>
 
       <div class="sealit-spec-strip">
         <span><strong>0</strong> runtime deps</span>
-        <span><strong>Node &ge; 22</strong> &middot; Git &ge; 2.38</span>
-        <span><strong>6</strong> canonical skills</span>
+        <span><strong>6</strong> slash skills</span>
+        <span><strong>4</strong> human checkpoints</span>
         <span><strong>GitHub &amp; GitLab</strong> CI</span>
         <span><strong>Apache-2.0</strong></span>
       </div>
@@ -38,7 +44,7 @@ import ReceiptInspector from './ReceiptInspector.astro';
   <section class="sealit-section">
     <div class="sealit-section-head">
       <h2>See the entire flow in 15 seconds</h2>
-      <p>From isolated branch creation to SSHSIG-sealed merge verification.</p>
+      <p>What your agent runs under the hood from isolated branch creation to SSHSIG verification.</p>
     </div>
     <div class="sealit-demo-frame">
       <img src="/demo.svg" alt="Sealit SSHSIG terminal workflow demo" width="860" height="480" loading="lazy" />
@@ -48,7 +54,7 @@ import ReceiptInspector from './ReceiptInspector.astro';
   <section class="sealit-section">
     <div class="sealit-section-head">
       <h2>Four Constitutional Invariants</h2>
-      <p>Enforced mechanically across Git hooks, local gates, and protected CI branches.</p>
+      <p>Enforced mechanically across Git hooks, local gates, and protected CI branches — never just advisory prompt rules.</p>
     </div>
     <div class="sealit-invariants">
       <article class="sealit-inv-card">
@@ -64,7 +70,7 @@ import ReceiptInspector from './ReceiptInspector.astro';
       <article class="sealit-inv-card">
         <div class="sealit-inv-id">INV-03 &middot; SPEC, ADR &amp; RING ALIGNMENT</div>
         <h3>Architecture and specs cannot drift silently</h3>
-        <p>Changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependency manifests, OpenAPI schemas, or <code>.archlens/policy.json</code> concentric rings pause until a human approves an ADR.</p>
+        <p>Changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependency manifests, OpenAPI schemas, or optional <code>.archlens/policy.json</code> rings pause until a human approves an ADR.</p>
       </article>
       <article class="sealit-inv-card">
         <div class="sealit-inv-id">INV-04 &middot; SHELL-FREE EXECUTION</div>
@@ -77,16 +83,20 @@ import ReceiptInspector from './ReceiptInspector.astro';
   <section class="sealit-section">
     <div class="sealit-section-head">
       <h2>Explore the documentation</h2>
-      <p>Built for both human engineers and coding agents.</p>
+      <p>Prompt-first guides for daily work, with every under-the-hood CLI command documented.</p>
     </div>
     <div class="sealit-portal-grid">
+      <a class="sealit-portal" href="/guides/prompt-playbook/">
+        <h3>Prompt Playbook</h3>
+        <p>Copy-paste <code>/sealit-flow</code>, <code>/sealit-spec</code>, <code>/sealit-tdd</code>, and <code>/sealit-gate</code> prompts for Claude Code and Antigravity.</p>
+      </a>
       <a class="sealit-portal" href="/guides/sshsig-signing/">
         <h3>Zero-Secret SSHSIG Signing</h3>
         <p>Sign receipts with your personal SSH key (TouchID / FIDO2-SK) verified against committed <code>.agent/allowed_signers</code>.</p>
       </a>
       <a class="sealit-portal" href="/guides/ai-agents-and-skills/">
-        <h3>AI Agents &amp; 6 Canonical Skills</h3>
-        <p>Drop-in workflows for Claude Code, Cursor, Codex, Antigravity, and GitHub Copilot via <code>/sealit-flow</code>.</p>
+        <h3>Agent Integrations &amp; 6 Skills</h3>
+        <p>How Claude Code, Antigravity, Cursor, Codex, and GitHub Copilot load skills, deny-rules, and cold reviewers.</p>
       </a>
       <a class="sealit-portal" href="/guides/polyglot-and-monorepos/">
         <h3>Polyglot &amp; Monorepos</h3>
@@ -94,15 +104,11 @@ import ReceiptInspector from './ReceiptInspector.astro';
       </a>
       <a class="sealit-portal" href="/guides/ci-gitlab/">
         <h3>GitHub Actions &amp; GitLab CI</h3>
-        <p>Generate hardened pre-install verification pipelines for GitHub Actions or GitLab CI with fork-PR protection.</p>
-      </a>
-      <a class="sealit-portal" href="/guides/scaling-audit-ledger/">
-        <h3>Scaling the Audit Ledger</h3>
-        <p>Resolve parallel-PR ledger conflicts with the 3-way merge driver and archive old epochs via <code>audit checkpoint</code>.</p>
+        <p>Hardened pre-install verification pipelines for GitHub Actions or GitLab CI with fork-PR protection.</p>
       </a>
       <a class="sealit-portal" href="/reference/cli/">
-        <h3>22-Command CLI Reference</h3>
-        <p>Auto-synced directly from <code>sealit-engine.mjs</code> alongside the live JSON Schema and raw <code>/llms-full.txt</code>.</p>
+        <h3>Under-the-Hood CLI Reference</h3>
+        <p>All 22 deterministic engine commands invoked by your agent's skills and CI — auto-synced with <code>/llms-full.txt</code>.</p>
       </a>
     </div>
   </section>

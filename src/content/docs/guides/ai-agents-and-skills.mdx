@@ -1,0 +1,89 @@
+---
+title: AI Agents & 6 Canonical Skills
+description: How Claude Code, Antigravity, Cursor, Codex, and GitHub Copilot integrate with Sealit's 6 portable skills and run 2-axis cold reviews automatically.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Sealit is designed to be **driven entirely via prompts inside your coding agent**. Running `init` once installs 6 canonical skills under `.agent/skills/` and mirrors them into each agent's native skill and rule paths with zero duplication.
+
+## Setup by Coding Agent
+
+<Tabs>
+  <TabItem label="Claude Code">
+
+```bash
+npx --yes @sealit/cli init --agents claude --sshsig
+```
+
+- **Skills installed**: `.claude/skills/sealit*` (invoked via `/sealit-flow`, `/sealit-spec`, `/sealit-adr`, `/sealit-tdd`, `/sealit-gate`, `/sealit`).
+- **Rules**: Marked `SEALIT-RULES` block in `CLAUDE.md`.
+- **Guardrails**: `.claude/settings.json` adds read/edit deny rules for `.env` and `.agent/.receipt-key` plus a narrow allowlist that never prefix-matches `adr decide --status approve`, `receipt`, or `exemption add`.
+- **2-Axis Cold Review**: `/sealit-gate` automatically dispatches two read-only subagents (`Spec Fidelity` + `Architecture & Security`) via Claude Code's `Task` tool.
+
+  </TabItem>
+  <TabItem label="Antigravity">
+
+```bash
+npx --yes @sealit/cli init --agents antigravity --sshsig
+```
+
+- **Skills installed**: `.agent/skills/sealit*` (canonical source read natively by Antigravity).
+- **Rules**: Marked `SEALIT-RULES` block in `AGENTS.md`.
+- **2-Axis Cold Review**: `/sealit-gate` invokes two fresh-context read-only `research` subagents in parallel so neither reviewer inherits implementation bias.
+
+  </TabItem>
+  <TabItem label="Cursor">
+
+```bash
+npx --yes @sealit/cli init --agents cursor --sshsig
+```
+
+- **Skills installed**: `.cursor/skills/sealit*`.
+- **Rules**: Single `.cursor/rules/sealit.mdc` (`alwaysApply: true`), automatically upgrading any legacy `agentic-sdlc.mdc`.
+
+  </TabItem>
+  <TabItem label="Codex">
+
+```bash
+npx --yes @sealit/cli init --agents codex --sshsig
+```
+
+- **Skills installed**: `.codex/skills/sealit*` (including `agents/openai.yaml` metadata).
+- **Rules**: Marked `SEALIT-RULES` block in `AGENTS.md`.
+
+  </TabItem>
+  <TabItem label="GitHub Copilot">
+
+```bash
+npx --yes @sealit/cli init --agents copilot --sshsig
+```
+
+- **Skills installed**: `.github/skills/sealit*`.
+- **Rules**: Marked `SEALIT-RULES` block in `.github/copilot-instructions.md`.
+
+  </TabItem>
+</Tabs>
+
+You can also install globally into your home directory (`~/.sealit`) so your agent has Sealit skills available across repos:
+
+```bash
+npx --yes @sealit/cli init --global --agents claude,antigravity
+```
+
+## The 6 Canonical Skills
+
+| Slash Command | Role in Your Daily Workflow |
+| :--- | :--- |
+| `/sealit-flow` | **Default entry point**: end-to-end delivery (`begin → align → vertical-slice TDD → 2-axis cold review → gate → receipt → PR → end`). |
+| `/sealit-spec` | Clarify ambiguous requirements, update `GLOSSARY.md`, and author `PRODUCT.md` or `docs/specs/` before coding. |
+| `/sealit-adr` | Resolve `sealit drift` by drafting an ADR and asking for explicit human approval. |
+| `/sealit-tdd` | Strict Red → Green → Refactor loop with measured diff coverage and diff mutation proof. |
+| `/sealit-gate` | Dispatch 2-axis cold reviewers, run `sealit gate --no-cache`, and seal the Stage 7 receipt after confirmation. |
+| `/sealit` | Direct 1:1 router for status, health (`doctor`), CI generation, and ledger maintenance. |
+
+## Keeping Skills Healthy
+
+Ask your agent `/sealit skill-audit` (also enforced in CI) to check valid YAML frontmatter, `<= 160`-line brevity, pinned commands, and `agents/openai.yaml` parity across all 6 skills.
+
+See the full text of all 6 skills in [Canonical Skills Reference](/reference/skills/).

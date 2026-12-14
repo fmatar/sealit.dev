@@ -1,0 +1,79 @@
+---
+title: Scaling the Audit Ledger
+description: Handle parallel PRs conflict-free with the 3-way Git merge driver, audit reindex, and tamper-proof EPOCH_CHECKPOINT archiving.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Every signed Stage 7 receipt and accepted ADR is appended to `docs/AUDIT_CHAIN.jsonl` as a SHA-256 hash-linked JSONL record. As your team scales to concurrent PRs and thousands of merges, Sealit keeps the ledger conflict-free and compact without weakening cryptographic continuity.
+
+## 1. Concurrent PRs: 3-Way Git Merge Driver
+
+When two parallel PRs both append a receipt to `docs/AUDIT_CHAIN.jsonl`, standard Git line merges conflict because both records share the same `previousHash`.
+
+Register Sealit's deterministic 3-way merge driver once so Git resolves concurrent ledger merges automatically while preserving every receipt signature:
+
+```text
+# .gitattributes
+docs/AUDIT_CHAIN.jsonl merge=sealit-audit
+```
+
+```bash
+git config merge.sealit-audit.name "Sealit hash-chain audit ledger merge driver"
+git config merge.sealit-audit.driver "node .agent/scripts/sealit-engine.mjs audit merge-driver %O %A %B"
+```
+
+## 2. Rebasing a Branch onto an Updated Base (`audit reindex`)
+
+If `develop` advanced after you sealed a branch, re-link your branch-local audit records cleanly onto the updated base chain:
+
+<Tabs>
+  <TabItem label="In Your Agent">
+
+```text
+/sealit audit reindex --base develop --write
+```
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+# Dry-run preview
+npx @sealit/cli audit reindex --base develop
+
+# Apply re-linked chain
+npx @sealit/cli audit reindex --base develop --write
+```
+
+  </TabItem>
+</Tabs>
+
+## 3. Archiving Long Ledgers (`audit checkpoint`)
+
+After hundreds or thousands of PRs, archive older records into `docs/audit-archive/*.jsonl` linked via a tamper-proof `EPOCH_CHECKPOINT` genesis record:
+
+<Tabs>
+  <TabItem label="In Your Agent">
+
+```text
+/sealit audit checkpoint --keep 50 --write
+```
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+# Dry-run preview (archives everything except the latest 50 records)
+npx @sealit/cli audit checkpoint --keep 50
+
+# Write archive and compact docs/AUDIT_CHAIN.jsonl
+npx @sealit/cli audit checkpoint --keep 50 --write
+```
+
+  </TabItem>
+</Tabs>
+
+### Cryptographic Guarantees Across Checkpoints
+1. **Strict Git-object verification**: Record `0` (`EPOCH_CHECKPOINT`) records `archivedFile` (strictly under `docs/audit-archive/*.jsonl`), `archivedRecordsCount`, `archivedGateReceiptsCount`, `archivedRootHash`, and `archivedChainSha256`. Verifiers read archives directly from the **Git commit object** — never falling back to untracked disk files.
+2. **Archived receipt replay defense**: `verifyGateReceipt` recursively walks verified `EPOCH_CHECKPOINT` archive hops (depth-bounded, cycle-safe, fail-closed) so archived receipts can never be replayed on new branches.
+3. **No `--keep 0` bootstrap bypass**: Even when checkpointed with `--keep 0`, Sealit recognizes `EPOCH_CHECKPOINT` at record `0` and refuses PR-injected `.agent/allowed_signers` bootstrap.

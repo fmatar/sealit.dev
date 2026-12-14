@@ -68,11 +68,11 @@ function renderCliReference(kernelDir, version) {
   }).trim();
 
   return `---
-title: CLI Reference
-description: Complete 22-command reference generated directly from sealit-engine.mjs --help (v${version}).
+title: CLI Reference (Under the Hood)
+description: Complete 22-command engine reference invoked automatically by Sealit's 6 agent skills and CI pipelines (v${version}).
 ---
 
-> Auto-synced from \`sealit-engine.mjs --help\` (**v${version}**). Every command supports \`--json\` for machine-readable output and \`--verbose\` for detailed diagnostic logs.
+> **Day-to-day tip:** Most engineers never run these commands manually — run \`npx --yes @sealit/cli init --sshsig\` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [\`/sealit-flow\`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v${version}**).
 
 ## Full Command Reference
 
@@ -316,12 +316,13 @@ function buildLlmsEndpoints(version) {
 
 ## Guides
 
-- [AI Agents & 6 Skills](https://sealit.dev/guides/ai-agents-and-skills/): Claude Code, Cursor, Codex, Antigravity, GitHub Copilot
+- [Prompt Playbook (Daily Flow)](https://sealit.dev/guides/prompt-playbook/): Drive Sealit end-to-end via prompts (\`/sealit-flow\`, \`/sealit-spec\`, \`/sealit-tdd\`, \`/sealit-adr\`, \`/sealit-gate\`) with 4 human checkpoints
+- [AI Agents & 6 Skills](https://sealit.dev/guides/ai-agents-and-skills/): Claude Code, Antigravity, Cursor, Codex, GitHub Copilot setup
 - [Zero-Secret SSHSIG Signing](https://sealit.dev/guides/sshsig-signing/): Asymmetric OpenSSH receipts with \`.agent/allowed_signers\`
 - [GitHub Actions CI](https://sealit.dev/guides/ci-github-actions/): Trusted base-branch verification before \`npm ci\`
 - [GitLab CI & Self-Hosted Git](https://sealit.dev/guides/ci-gitlab/): \`sealit ci-workflow --provider gitlab\`, fork MR guards & secret scrubbing
 - [Polyglot & Monorepos](https://sealit.dev/guides/polyglot-and-monorepos/): JS/TS, Python, Go, Rust, Java + npm/pnpm/Cargo/go.work auto-discovery
-- [Clean Architecture Rings](https://sealit.dev/guides/clean-architecture-rings/): Concentric layer enforcement via \`.archlens/policy.json\`
+- [Clean Architecture Rings](https://sealit.dev/guides/clean-architecture-rings/): Built-in JS/TS ring checks via \`.archlens/policy.json\` (zero runtime dependency; optional Archlens companion at https://github.com/fmatar/archlens)
 - [Mutation Testing & Exemptions](https://sealit.dev/guides/mutation-testing/): Diff-scoped Stryker, parallel shards, and audited exemptions
 - [Scaling the Audit Ledger](https://sealit.dev/guides/scaling-audit-ledger/): 3-way merge driver, \`audit reindex\`, and \`audit checkpoint\`
 
@@ -345,7 +346,7 @@ function buildLlmsEndpoints(version) {
     for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const full = path.join(dir, ent.name);
       if (ent.isDirectory()) out.push(...walk(full));
-      else if (ent.name.endsWith('.md')) out.push(full);
+      else if ((ent.name.endsWith('.md') || ent.name.endsWith('.mdx')) && ent.name !== 'index.mdx') out.push(full);
     }
     return out;
   };
@@ -353,7 +354,12 @@ function buildLlmsEndpoints(version) {
   for (const file of walk(docsDir)) {
     const rel = path.relative(docsDir, file).replace(/\\/g, '/');
     const { meta, body } = parseFrontmatter(fs.readFileSync(file, 'utf8'));
-    chunks.push(`\n---\n\n# ${meta.title || rel}\nURL: https://sealit.dev/${rel.replace(/\.md$/, '/')}\n\n${body}\n`);
+    const cleanBody = body
+      .replace(/^import\s+[^\n]+\n+/gm, '')
+      .replace(/<TabItem\s+label="([^"]+)">/g, '### $1\n')
+      .replace(/<\/?(?:Tabs|TabItem)[^>]*>/g, '')
+      .trim();
+    chunks.push(`\n---\n\n# ${meta.title || rel}\nURL: https://sealit.dev/${rel.replace(/\.mdx?$/, '/')}\n\n${cleanBody}\n`);
   }
   writeFile('public/llms-full.txt', chunks.join('\n'));
 }

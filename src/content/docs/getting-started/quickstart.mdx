@@ -1,0 +1,96 @@
+---
+title: Quickstart (60s)
+description: Install Sealit once, then run everything from Claude Code, Antigravity, Cursor, Codex, or GitHub Copilot using /sealit-flow prompts.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Requires **Node.js `>= 22`** and **Git `>= 2.38`**.
+
+You only run **one setup command once per repository**. After that, you stay in **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **GitHub Copilot** and drive every workflow with prompts.
+
+## Step 1 — One-Time Repository Setup
+
+Run this once at the root of your repository (or ask your coding agent to run it for you):
+
+```bash
+# Recommended: Asymmetric OpenSSH SSHSIG (zero shared CI secrets)
+npx --yes @sealit/cli init --sshsig
+
+# Or standard HMAC-SHA256 mode (creates gitignored .agent/.receipt-key)
+npx --yes @sealit/cli init
+```
+
+This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), installs the 4-layer Git hooks, generates `.github/workflows/sealit-quality-gate.yml`, sets up receipt signing, and installs the **6 canonical skills** into your chosen coding agents.
+
+> If you chose standard HMAC mode instead of `--sshsig`, upload the shared key to CI once:
+> `tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY`
+
+## Step 2 — Commit Adoption & Start Building with Prompts
+
+Open **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **GitHub Copilot** and prompt it normally:
+
+<Tabs>
+  <TabItem label="In Your Agent (Recommended)">
+
+**First adoption prompt (one-time):**
+
+```text
+/sealit-flow Commit the initial Sealit scaffold, create and ask me to approve ADR-001, and verify the gate passes
+```
+
+**Every feature or fix after that:**
+
+```text
+/sealit-flow Add token-bucket rate limiting to POST /api/login
+```
+
+### What happens automatically (you don't run any CLI commands)
+1. **Branch & session**: Your agent creates an isolated feature branch and starts a tracked Sealit session (`INV-01`).
+2. **Alignment check**: If specs, dependencies, schemas, or contracts changed, the agent drafts an ADR and **pauses to ask you to approve it** (`INV-03`).
+3. **Vertical-slice TDD**: Writes a failing behavioral test first, implements the minimal fix, and iterates until diff coverage and mutation checks pass (`INV-02`).
+4. **2-Axis Cold Review + Gate**: Spawns fresh-context Spec Fidelity and Architecture/Security reviewers, runs the measured gate, and **pauses to ask you** before signing the Stage 7 receipt (`SSHSIG` / `HMAC-SHA256`), pushing, and opening the PR.
+
+  </TabItem>
+  <TabItem label="Under the Hood (Manual CLI)">
+
+Everything `/sealit-flow` orchestrates runs through deterministic, shell-free engine commands:
+
+```bash
+# Initial onboarding branch + ADR-001
+npx @sealit/cli begin --title "adopt sealit" --type chore --checkout
+git add -A && git commit -m "chore: scaffold sealit"
+
+npx @sealit/cli adr create --title "Adopt sealit verification kernel" --scope architectural
+npx @sealit/cli adr decide --id ADR-001 --status approve --reviewer "@you" --reason "Initial adoption"
+git add docs/adr/ && git commit -m "docs(adr): approve ADR-001"
+
+# Measured gate + Stage 7 receipt + verification
+npx @sealit/cli gate --no-cache
+npx @sealit/cli review record --verdict approve --reviewer "@you" --notes "Verified" --commit
+npx @sealit/cli verify
+```
+
+  </TabItem>
+</Tabs>
+
+## Step 3 — Verify Repo Health Anytime
+
+<Tabs>
+  <TabItem label="In Your Agent">
+
+```text
+/sealit doctor
+```
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+npx @sealit/cli doctor
+```
+
+  </TabItem>
+</Tabs>
+
+Next: see copy-paste prompts for every day-to-day situation in the [Prompt Playbook →](/guides/prompt-playbook/)

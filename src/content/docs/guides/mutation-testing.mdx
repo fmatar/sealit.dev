@@ -1,0 +1,58 @@
+---
+title: Mutation Testing & Exemptions
+description: Diff-scoped Stryker mutation testing, bounded parallel shards, tamper-safe CI caching, and human-audited mutant exemptions.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Line coverage proves code *executed*; mutation testing proves your assertions actually *catch bugs*. Sealit makes mutation testing fast enough for every PR by mutating **only your changed Git hunks** and running multiple files in **bounded parallel shards**.
+
+## How Diff-Scoped Parallel Sharding Works
+
+When your module configures StrykerJS (`"mutation": "./node_modules/.bin/stryker run"`):
+
+1. **Hunk-level scoping**: Sealit parses `git diff` hunks and mutates exact `file.mjs:start-end` ranges.
+2. **Parallel shards**: When multiple source files change and each maps cleanly to a unit test file, Sealit splits them into isolated concurrent shards (`SEALIT_SHARD_CONCURRENCY`, bounded by CPU cores):
+   - Each shard runs in its own `.stryker-tmp/shard-N-<stem>` sandbox with `.stryker-tmp` ignored so sibling sandboxes never collide.
+   - Each shard maintains a per-module incremental cache (`reports/stryker-<stem>-incremental.json`) and merges its JSON report before scoring.
+3. **Fail-closed guardrails**:
+   - **No unmutated source smuggling**: Adding a new source file outside Stryker's `mutate` scope fails immediately (`diff-unmutated-sources`).
+   - **No disable-directive smuggling**: Adding `// Stryker disable ...` comments in a PR diff fails the gate.
+   - **No cache poisoning**: Git-tracked or symlinked incremental cache files are refused.
+
+## Running Mutation Checks & Handling Survivors
+
+<Tabs>
+  <TabItem label="In Your Agent (Recommended)">
+
+During `/sealit-flow` or `/sealit-tdd`, your agent automatically runs diff-scoped mutation, inspects surviving mutants, and writes stronger behavioral tests to kill them.
+
+If a surviving mutant is genuinely **equivalent** (no observable behavior change), ask your agent:
+
+```text
+Inspect the surviving mutants on this diff. Kill every real behavioral survivor with a test; if any mutant is strictly equivalent, propose an exemption and ask me to approve it.
+```
+
+Your agent will never silently waive mutants — adding an exemption edits `.agent/sealit-config.json`, which triggers `INV-03` drift review and requires your explicit approval.
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+# Run diff-scoped mutation check
+npx @sealit/cli mutation
+
+# Override parallel shard concurrency (set 1 for sequential)
+SEALIT_SHARD_CONCURRENCY=2 npx @sealit/cli gate --no-cache
+
+# Record a stable mutant-identity exemption (never waives a different mutant reusing an ID)
+npx @sealit/cli exemption add \
+  --mutant "<stable-mutant-id>" \
+  --file "src/parser.mjs" \
+  --reason "Equivalent boundary check: input is pre-validated to >= 0"
+
+npx @sealit/cli exemption list
+```
+
+  </TabItem>
+</Tabs>

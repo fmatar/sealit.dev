@@ -7,64 +7,66 @@
         <polygon fill="#E03131" points="35.1,13 40.4,13 21.4,32 57.4,68 38.4,87 35.1,87 13,64.9 13,35.1" />
         <polygon fill="#E03131" points="64.9,87 59.6,87 78.6,68 42.6,32 61.6,13 64.9,13 87,35.1 87,64.9" />
       </svg>
-      docs/AUDIT_CHAIN.jsonl
+      Claude Code / Antigravity &rarr; Proof Kernel
     </span>
-    <span class="receipt-badge" data-receipt-badge>SSHSIG VERIFIED</span>
+    <span class="receipt-badge" data-receipt-badge>1 PROMPT</span>
   </div>
 
-  <div class="receipt-tabs" role="tablist" aria-label="Stage 7 proof lifecycle">
-    <button class="receipt-tab" role="tab" type="button" aria-selected="true" data-tab="receipt" data-badge="SSHSIG VERIFIED">
-      1. Receipt
+  <div class="receipt-tabs" role="tablist" aria-label="Prompt-to-proof lifecycle">
+    <button class="receipt-tab" role="tab" type="button" aria-selected="true" data-tab="prompt" data-badge="1 PROMPT">
+      1. Prompt
     </button>
     <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="gate" data-badge="GATE PASSED">
       2. Gate
     </button>
-    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="review" data-badge="2-AXIS OK">
-      3. Review
+    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="receipt" data-badge="SSHSIG SEALED">
+      3. Receipt
     </button>
     <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="ci" data-badge="PRE-INSTALL">
       4. CI Verify
     </button>
   </div>
 
-  <div class="receipt-panel" role="tabpanel" data-panel="receipt">
-    <pre class="receipt-code"><code><span class="c">// Appended to docs/AUDIT_CHAIN.jsonl (SHA-256 hash-linked)</span>
-&#123;
-  <span class="k">"event"</span>: <span class="s">"STAGE_7_GATE_RECEIPT_SIGNED"</span>,
-  <span class="k">"headSha"</span>: <span class="s">"90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4"</span>,
-  <span class="k">"treeSha"</span>: <span class="s">"7215aa31de8d622b7d70217bca80d19d5befd078"</span>,
-  <span class="k">"specHash"</span>: <span class="s">"b3e73c92d0470a71d724a13d0b2888f1a2e00207"</span>,
-  <span class="k">"diffCoveragePct"</span>: <span class="v">99.3</span>,
-  <span class="k">"mutationPct"</span>: <span class="v">60.67</span>,
-  <span class="k">"reviewer"</span>: <span class="s">"@fmatar"</span>,
-  <span class="k">"signature"</span>: &#123; <span class="k">"alg"</span>: <span class="v">"SSHSIG"</span>, <span class="k">"namespace"</span>: <span class="s">"sealit-receipt"</span> &#125;
-&#125;</code></pre>
+  <div class="receipt-panel" role="tabpanel" data-panel="prompt">
+    <pre class="receipt-code"><code><span class="c"># What YOU type in Claude Code, Antigravity, Cursor, or Codex:</span>
+<span class="v">/sealit-flow</span> Add token-bucket rate limiting to POST /api/login
+
+<span class="c"># What your agent runs automatically (you never type these):</span>
+1. sealit begin --checkout          <span class="c"># isolated branch + session</span>
+2. sealit drift                     <span class="c"># pauses if specs/deps changed</span>
+3. Red &rarr; Green &rarr; Refactor TDD       <span class="c"># vertical slice + tests</span>
+4. sealit gate --no-cache           <span class="c"># diff coverage + mutation</span>
+5. 2-axis cold review &rarr; <span class="s">asks you to seal &amp; push</span></code></pre>
     <p class="receipt-caption">
-      Binds <code>HEAD</code>, content <code>treeSha</code>, spec/ADR hashes, and measured diff proof into an append-only ledger that survives Squash, <code>--no-ff</code>, and fast-forward merges.
+      Run <code>init</code> once per repo. After that, prompt your agent normally with <code>/sealit-flow</code> and approve only the 4 human checkpoints (ADR, receipt, push, merge).
     </p>
   </div>
 
   <div class="receipt-panel" role="tabpanel" data-panel="gate" hidden>
-    <pre class="receipt-code"><code><span class="c">$ sealit gate --no-cache</span>
+    <pre class="receipt-code"><code><span class="c">$ sealit gate --no-cache  (invoked by /sealit-flow)</span>
 [gate] Checking spec/ADR drift, arch rings &amp; secrets (mode=code)...
 [gate] Running lint (root)...
 [gate] Measuring diff coverage (root)...      <span class="v">99.3% &gt;= 85%</span>
 [gate] Running 7 mutation shards (par=3)...   <span class="v">60.7% &gt;= 52%</span>
 <span class="v">Gate PASSED [mode=code, head=90514cc3]</span></code></pre>
     <p class="receipt-caption">
-      Single-path measurement directly on changed hunks. Commands run via <code>execFileSync</code> argument arrays with zero shell interpolation (<code>INV-04</code>).
+      Your agent cannot fake a green check. Coverage and diff-scoped mutation scores are parsed fresh from changed hunks via shell-free <code>execFileSync</code> (<code>INV-04</code>).
     </p>
   </div>
 
-  <div class="receipt-panel" role="tabpanel" data-panel="review" hidden>
-    <pre class="receipt-code"><code><span class="c">$ sealit review plan</span>
-Axis 1 — Spec Fidelity &amp; Peer Review:   <span class="v">approve (0 blockers)</span>
-Axis 2 — Architecture &amp; Security:       <span class="v">approve (0 blockers)</span>
-
-<span class="c">$ sealit review record --verdict approve --commit</span>
-<span class="v">Sealed and verified Stage 7 receipt for 90514cc3.</span></code></pre>
+  <div class="receipt-panel" role="tabpanel" data-panel="receipt" hidden>
+    <pre class="receipt-code"><code><span class="c">// Appended to docs/AUDIT_CHAIN.jsonl after you approve</span>
+&#123;
+  <span class="k">"event"</span>: <span class="s">"STAGE_7_GATE_RECEIPT_SIGNED"</span>,
+  <span class="k">"headSha"</span>: <span class="s">"90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4"</span>,
+  <span class="k">"treeSha"</span>: <span class="s">"7215aa31de8d622b7d70217bca80d19d5befd078"</span>,
+  <span class="k">"diffCoveragePct"</span>: <span class="v">99.3</span>,
+  <span class="k">"mutationPct"</span>: <span class="v">60.67</span>,
+  <span class="k">"reviewer"</span>: <span class="s">"@fmatar"</span>,
+  <span class="k">"signature"</span>: &#123; <span class="k">"alg"</span>: <span class="v">"SSHSIG"</span>, <span class="k">"namespace"</span>: <span class="s">"sealit-receipt"</span> &#125;
+&#125;</code></pre>
     <p class="receipt-caption">
-      Two cold-context reviewers audit Spec Fidelity and Architecture/Security against the exact commit before your personal SSH key signs the receipt.
+      Binds <code>HEAD</code>, content <code>treeSha</code>, spec/ADR hashes, and measured proof with your SSH key — surviving Squash, <code>--no-ff</code>, and fast-forward merges.
     </p>
   </div>
 

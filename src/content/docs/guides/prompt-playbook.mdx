@@ -1,0 +1,129 @@
+---
+title: Prompt Playbook (Daily Flow)
+description: How to drive Sealit entirely through prompts in Claude Code, Antigravity, Cursor, Codex, and GitHub Copilot — without ever typing CLI commands by hand.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Once `npx --yes @sealit/cli init --sshsig` has been run once, **you never need to memorize or type Sealit CLI commands**. You prompt your coding agent using 6 slash skills, your agent executes the proof kernel deterministically under the hood, and it pauses strictly at **4 human checkpoints**.
+
+## The 4 Human Checkpoints
+
+Across every skill, your agent runs autonomously and **must confirm with you** before:
+
+1. **Approving an ADR** — when `PRODUCT.md`, `docs/specs/*`, dependencies, schemas, CI workflows, or optional `.archlens/policy.json` rings changed.
+2. **Signing the Stage 7 merge receipt** — after 2-axis cold review and `sealit gate --no-cache` pass on clean `HEAD` (in `SSHSIG` mode, your personal SSH key / TouchID signs it).
+3. **Pushing to a remote repository** — nothing leaves your machine without your go-ahead.
+4. **Merging a PR** — CI re-verifies the signed receipt from the protected base branch before any PR code runs.
+
+---
+
+## 1. Ship a Feature or Fix End-to-End (`/sealit-flow`)
+
+Use `/sealit-flow` as your default daily entry point.
+
+```text
+/sealit-flow Add token-bucket rate limiting to POST /api/login with 429 Retry-After headers
+```
+
+**What your agent does automatically:**
+- Opens a governed branch & session (`begin --checkout`) — or parallel worktrees for independent slices.
+- Breaks work into vertical tracer-bullet slices (or Expand → Migrate → Contract for wide refactors).
+- Checks `drift` and pauses for your ADR approval if dependencies or specs change.
+- Implements each slice via Red → Green → Refactor TDD, checking diff coverage and diff-scoped mutation.
+- Dispatches 2-axis cold reviewers (Spec Fidelity + Architecture/Security), fixes any blockers, and runs `gate --no-cache`.
+- Presents the measured proof (`diffCoveragePct`, `mutationPct`, reviewer verdicts) and asks your permission to sign the Stage 7 receipt, push, and open the PR.
+
+---
+
+## 2. Design & Lock Requirements First (`/sealit-spec`)
+
+Before writing code on an ambiguous feature, use `/sealit-spec` to sharpen domain vocabulary and update `PRODUCT.md` / `docs/specs/`.
+
+```text
+/sealit-spec Define retry, exponential backoff, and dead-letter rules for webhook delivery
+```
+
+The agent explores existing specs first, asks only targeted clarifying questions that the codebase cannot answer, updates `GLOSSARY.md` / `docs/specs/`, and leaves clean contracts ready for `/sealit-flow`.
+
+---
+
+## 3. Fix a Bug with Strict TDD & Mutation Proof (`/sealit-tdd`)
+
+When you're already on a feature branch and want laser-focused test-first implementation:
+
+```text
+/sealit-tdd Fix timezone boundary bug in monthly billing rollover and kill any surviving mutants on the changed lines
+```
+
+The agent writes a failing behavioral test at the public module seam first, watches it fail for the right reason, applies the minimal fix, and verifies both diff coverage and diff mutation against `.agent/sealit-config.json`.
+
+---
+
+## 4. Handle Spec, Dependency, or Schema Drift (`/sealit-adr`)
+
+Whenever you add a dependency, change an OpenAPI/DB schema, edit CI workflows, or update `PRODUCT.md` / `docs/specs/`:
+
+```text
+/sealit-adr We added ioredis for distributed rate-limit counters — draft the ADR covering trade-offs and rollback
+```
+
+The agent creates the ADR under `docs/adr/`, presents the decision and alternatives to you, and records your approval (`adr decide --status approve`) only after you explicitly sign off.
+
+---
+
+## 5. Run 2-Axis Cold Review & Seal an Existing Branch (`/sealit-gate`)
+
+If you already wrote commits manually (or finished a series of tweaks) and want to verify and seal the branch before opening a PR:
+
+```text
+/sealit-gate
+```
+
+<Tabs>
+  <TabItem label="What You See in Chat">
+
+1. Fresh-context **Axis 1 (Spec Fidelity)** and **Axis 2 (Architecture & Security)** reviewers audit your diff and report concrete blockers (if any).
+2. The agent runs `sealit gate --no-cache` and reports exact measured diff coverage, diff mutation score, secret scan, drift, and ring checks.
+3. Once both reviewers return `approve` and the gate passes, the agent asks: *"Ready to sign the Stage 7 receipt and open the PR?"*
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+node .agent/scripts/sealit-engine.mjs review plan
+node .agent/scripts/sealit-engine.mjs gate --no-cache
+node .agent/scripts/sealit-engine.mjs review record --verdict approve --reviewer "@you" --notes "..." --commit
+node .agent/scripts/sealit-engine.mjs verify
+```
+
+  </TabItem>
+</Tabs>
+
+---
+
+## 6. Quick One-Off Checks & Maintenance (`/sealit`)
+
+Use `/sealit` as a direct natural-language or 1:1 router for status, health, CI scaffolding, and ledger maintenance:
+
+```text
+/sealit status
+/sealit doctor
+/sealit doctor --fix
+/sealit ci-workflow --provider gitlab
+/sealit audit reindex --base develop --write
+/sealit audit checkpoint --keep 50 --write
+```
+
+---
+
+## Quick Decision Table: Which Skill Should I Prompt?
+
+| What you want to do | Prompt to type |
+| :--- | :--- |
+| Deliver a feature, fix, or refactor from branch to PR | `/sealit-flow <task>` |
+| Clarify requirements or write specs before coding | `/sealit-spec <topic>` |
+| Implement or debug with strict Red-Green-Refactor + mutation proof | `/sealit-tdd <task>` |
+| Resolve `sealit drift` or record a hard-to-reverse decision | `/sealit-adr <decision>` |
+| Run 2-axis cold review, measured gate & sign receipt on current branch | `/sealit-gate` |
+| Check repo health, status, CI workflow, or archive/reindex ledger | `/sealit <command>` |

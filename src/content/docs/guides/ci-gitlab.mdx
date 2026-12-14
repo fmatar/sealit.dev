@@ -1,0 +1,64 @@
+---
+title: GitLab CI & Self-Hosted Git
+description: Generate a hardened .gitlab-ci.yml pipeline with fork-MR guards, trusted base-branch verification, and script-level secret scrubbing.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Sealit is Git-host agnostic and automatically detects target/source branch environment variables across **GitHub Actions**, **GitLab CI**, **Bitbucket Pipelines**, and **Azure DevOps**.
+
+## Generate a Hardened `.gitlab-ci.yml`
+
+<Tabs>
+  <TabItem label="In Your Agent">
+
+Ask Claude Code or Antigravity:
+
+```text
+/sealit ci-workflow --provider gitlab
+```
+
+If you are adding `.gitlab-ci.yml` on a governed branch, `/sealit-flow` will also guide you through approving an ADR for the new CI workflow (`INV-03`).
+
+  </TabItem>
+  <TabItem label="Under the Hood (CLI)">
+
+```bash
+npx @sealit/cli ci-workflow --provider gitlab
+```
+
+  </TabItem>
+</Tabs>
+
+This generates a two-stage `.gitlab-ci.yml` (`verify` → `gate`) tailored to GitLab CI's security model:
+
+### Stage 1: `sealit-verify` (Pre-Install)
+- Rejects fork merge requests (`CI_MERGE_REQUEST_SOURCE_PROJECT_ID != CI_PROJECT_ID`).
+- Fetches the target branch (`origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME`) and `develop` with `GIT_DEPTH: "0"` (failing closed on fetch errors).
+- Enforces `develop → main` flow whenever `origin/develop` exists.
+- Extracts `.agent/scripts` from `origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME` via `git archive` — never executing the MR's copy of the verifier.
+- Runs `guard verify --sha "$MR_SHA" --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"` **before** installing any package dependencies.
+
+### Stage 2: `sealit-gate` (Isolated Execution)
+- **Script-level secret scrubbing**: Because GitLab Project/Group CI/CD variables override job-level `variables:`, the first lines of `script:` run:
+  ```bash
+  unset SEALIT_RECEIPT_KEY SDLC_RECEIPT_KEY
+  export SEALIT_RECEIPT_KEY="ci-dummy" SDLC_RECEIPT_KEY="ci-dummy"
+  ```
+  Untrusted MR tests cannot read or exfiltrate your HMAC signing secret.
+- Re-checks the fork MR guard and extracts the trusted engine from the target branch before running `config check`, `verify --chain-only`, `skill-audit`, and `gate --no-cache`.
+
+## Signing Mode on GitLab
+- **Recommended (`SSHSIG`)**: Commit `.agent/allowed_signers` on `develop`/`main`. Zero GitLab CI/CD secret variables needed.
+- **Standard (`HMAC-SHA256`)**: Store `.agent/.receipt-key` as a **Masked** and **Protected** CI/CD variable named `SEALIT_RECEIPT_KEY` in **Settings → CI/CD → Variables**.
+
+## Bitbucket Pipelines & Other Self-Hosted CI
+
+On any CI runner with Node `>= 22` and Git `>= 2.38`, verify the receipt from the trusted target branch **before** installing dependencies:
+
+```bash
+git fetch origin "+refs/heads/$TARGET_BRANCH:refs/remotes/origin/$TARGET_BRANCH"
+TRUSTED_DIR="$(mktemp -d)" && trap 'rm -rf "$TRUSTED_DIR"' EXIT
+git archive "origin/$TARGET_BRANCH" .agent/scripts | tar -x -C "$TRUSTED_DIR"
+node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" guard verify --sha "$PR_HEAD_SHA" --branch "$SOURCE_BRANCH"
+```
