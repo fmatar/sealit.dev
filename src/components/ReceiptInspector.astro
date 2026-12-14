@@ -1,0 +1,101 @@
+---
+---
+<div class="receipt-card" data-receipt-inspector>
+  <div class="receipt-header">
+    <span class="receipt-title">
+      <svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">
+        <polygon fill="#E03131" points="35.1,13 40.4,13 21.4,32 57.4,68 38.4,87 35.1,87 13,64.9 13,35.1" />
+        <polygon fill="#E03131" points="64.9,87 59.6,87 78.6,68 42.6,32 61.6,13 64.9,13 87,35.1 87,64.9" />
+      </svg>
+      docs/AUDIT_CHAIN.jsonl
+    </span>
+    <span class="receipt-badge" data-receipt-badge>SSHSIG VERIFIED</span>
+  </div>
+
+  <div class="receipt-tabs" role="tablist" aria-label="Stage 7 proof lifecycle">
+    <button class="receipt-tab" role="tab" type="button" aria-selected="true" data-tab="receipt" data-badge="SSHSIG VERIFIED">
+      1. Receipt
+    </button>
+    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="gate" data-badge="GATE PASSED">
+      2. Gate
+    </button>
+    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="review" data-badge="2-AXIS OK">
+      3. Review
+    </button>
+    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="ci" data-badge="PRE-INSTALL">
+      4. CI Verify
+    </button>
+  </div>
+
+  <div class="receipt-panel" role="tabpanel" data-panel="receipt">
+    <pre class="receipt-code"><code><span class="c">// Appended to docs/AUDIT_CHAIN.jsonl (SHA-256 hash-linked)</span>
+&#123;
+  <span class="k">"event"</span>: <span class="s">"STAGE_7_GATE_RECEIPT_SIGNED"</span>,
+  <span class="k">"headSha"</span>: <span class="s">"90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4"</span>,
+  <span class="k">"treeSha"</span>: <span class="s">"7215aa31de8d622b7d70217bca80d19d5befd078"</span>,
+  <span class="k">"specHash"</span>: <span class="s">"b3e73c92d0470a71d724a13d0b2888f1a2e00207"</span>,
+  <span class="k">"diffCoveragePct"</span>: <span class="v">99.3</span>,
+  <span class="k">"mutationPct"</span>: <span class="v">60.67</span>,
+  <span class="k">"reviewer"</span>: <span class="s">"@fmatar"</span>,
+  <span class="k">"signature"</span>: &#123; <span class="k">"alg"</span>: <span class="v">"SSHSIG"</span>, <span class="k">"namespace"</span>: <span class="s">"sealit-receipt"</span> &#125;
+&#125;</code></pre>
+    <p class="receipt-caption">
+      Binds <code>HEAD</code>, content <code>treeSha</code>, spec/ADR hashes, and measured diff proof into an append-only ledger that survives Squash, <code>--no-ff</code>, and fast-forward merges.
+    </p>
+  </div>
+
+  <div class="receipt-panel" role="tabpanel" data-panel="gate" hidden>
+    <pre class="receipt-code"><code><span class="c">$ sealit gate --no-cache</span>
+[gate] Checking spec/ADR drift, arch rings &amp; secrets (mode=code)...
+[gate] Running lint (root)...
+[gate] Measuring diff coverage (root)...      <span class="v">99.3% &gt;= 85%</span>
+[gate] Running 7 mutation shards (par=3)...   <span class="v">60.7% &gt;= 52%</span>
+<span class="v">Gate PASSED [mode=code, head=90514cc3]</span></code></pre>
+    <p class="receipt-caption">
+      Single-path measurement directly on changed hunks. Commands run via <code>execFileSync</code> argument arrays with zero shell interpolation (<code>INV-04</code>).
+    </p>
+  </div>
+
+  <div class="receipt-panel" role="tabpanel" data-panel="review" hidden>
+    <pre class="receipt-code"><code><span class="c">$ sealit review plan</span>
+Axis 1 — Spec Fidelity &amp; Peer Review:   <span class="v">approve (0 blockers)</span>
+Axis 2 — Architecture &amp; Security:       <span class="v">approve (0 blockers)</span>
+
+<span class="c">$ sealit review record --verdict approve --commit</span>
+<span class="v">Sealed and verified Stage 7 receipt for 90514cc3.</span></code></pre>
+    <p class="receipt-caption">
+      Two cold-context reviewers audit Spec Fidelity and Architecture/Security against the exact commit before your personal SSH key signs the receipt.
+    </p>
+  </div>
+
+  <div class="receipt-panel" role="tabpanel" data-panel="ci" hidden>
+    <pre class="receipt-code"><code><span class="c"># Runs BEFORE npm ci or any PR code executes</span>
+git archive "origin/$BASE_REF" .agent/scripts | tar -x -C "$TRUSTED_DIR"
+node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" \
+  guard verify --sha "$PR_HEAD_SHA" --branch "$HEAD_REF"
+<span class="v">Receipt VERIFIED against origin/develop:.agent/allowed_signers</span></code></pre>
+    <p class="receipt-caption">
+      CI extracts the verifier and <code>allowed_signers</code> from the protected base branch — never trusting the PR's copy — blocking fork spoofing, replays, and HMAC downgrades.
+    </p>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll('[data-receipt-inspector]').forEach((root) => {
+    const tabs = root.querySelectorAll('[data-tab]');
+    const panels = root.querySelectorAll('[data-panel]');
+    const badge = root.querySelector('[data-receipt-badge]');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.getAttribute('data-tab');
+        tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
+        panels.forEach((p) => {
+          p.toggleAttribute('hidden', p.getAttribute('data-panel') !== target);
+        });
+        if (badge && tab.getAttribute('data-badge')) {
+          badge.textContent = tab.getAttribute('data-badge');
+        }
+      });
+    });
+  });
+</script>

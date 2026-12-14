@@ -1,0 +1,123 @@
+---
+import ReceiptInspector from './ReceiptInspector.astro';
+---
+<div class="sealit-home">
+  <section class="sealit-hero-grid">
+    <div>
+      <div class="sealit-eyebrow">Alignment &amp; Proof Kernel &middot; Zero Dependencies</div>
+      <h1 class="sealit-headline">
+        AI agents love saying <em>&ldquo;all tests pass.&rdquo;</em> Sealit makes them prove it before merge.
+      </h1>
+      <p class="sealit-lead">
+        Wrap Claude Code, Cursor, Codex, Antigravity, and GitHub Copilot in mechanical checks — Spec/ADR drift guards, measured diff coverage &amp; mutation testing, and OpenSSH <code>SSHSIG</code> merge receipts verified in CI <strong>before</strong> untrusted PR code ever runs.
+      </p>
+
+      <div class="sealit-install-bar">
+        <span class="sealit-install-cmd"><span class="prompt">$</span>npx --yes @sealit/cli init --sshsig</span>
+        <button class="sealit-copy-btn" type="button" data-copy="npx --yes @sealit/cli init --sshsig">Copy</button>
+      </div>
+
+      <div class="sealit-cta-row">
+        <a class="sealit-btn-primary" href="/getting-started/quickstart/">Get Started in 60s &rarr;</a>
+        <a class="sealit-btn-secondary" href="/security/threat-model/">Read the Threat Model</a>
+        <a class="sealit-btn-secondary" href="/llms.txt">llms.txt</a>
+      </div>
+
+      <div class="sealit-spec-strip">
+        <span><strong>0</strong> runtime deps</span>
+        <span><strong>Node &ge; 22</strong> &middot; Git &ge; 2.38</span>
+        <span><strong>6</strong> canonical skills</span>
+        <span><strong>GitHub &amp; GitLab</strong> CI</span>
+        <span><strong>Apache-2.0</strong></span>
+      </div>
+    </div>
+
+    <ReceiptInspector />
+  </section>
+
+  <section class="sealit-section">
+    <div class="sealit-section-head">
+      <h2>See the entire flow in 15 seconds</h2>
+      <p>From isolated branch creation to SSHSIG-sealed merge verification.</p>
+    </div>
+    <div class="sealit-demo-frame">
+      <img src="/demo.svg" alt="Sealit SSHSIG terminal workflow demo" width="860" height="480" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="sealit-section">
+    <div class="sealit-section-head">
+      <h2>Four Constitutional Invariants</h2>
+      <p>Enforced mechanically across Git hooks, local gates, and protected CI branches.</p>
+    </div>
+    <div class="sealit-invariants">
+      <article class="sealit-inv-card">
+        <div class="sealit-inv-id">INV-01 &middot; GIT FLOW &amp; ISOLATION</div>
+        <h3>Protected branches stay untouchable</h3>
+        <p>4-layer Git hooks block direct commits or pushes to <code>main</code> and <code>develop</code>, chain cleanly with Husky/Lefthook, and isolate concurrent agent sessions across worktrees.</p>
+      </article>
+      <article class="sealit-inv-card">
+        <div class="sealit-inv-id">INV-02 &middot; SINGLE-PATH MEASURED GATE</div>
+        <h3>Diffs are measured, never rubber-stamped</h3>
+        <p><code>sealit gate</code> parses fresh coverage (LCOV, Cobertura, JaCoCo, Go) and parallel diff-scoped mutation reports directly on changed hunks, failing closed on stale artifacts or secret leaks.</p>
+      </article>
+      <article class="sealit-inv-card">
+        <div class="sealit-inv-id">INV-03 &middot; SPEC, ADR &amp; RING ALIGNMENT</div>
+        <h3>Architecture and specs cannot drift silently</h3>
+        <p>Changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependency manifests, OpenAPI schemas, or <code>.archlens/policy.json</code> concentric rings pause until a human approves an ADR.</p>
+      </article>
+      <article class="sealit-inv-card">
+        <div class="sealit-inv-id">INV-04 &middot; SHELL-FREE EXECUTION</div>
+        <h3>Zero shell interpolation, zero runtime bloat</h3>
+        <p>Every configured lint, build, test, coverage, and mutation command runs via <code>execFileSync</code> argument arrays — shipped as 16 auditable ESM scripts with zero npm dependencies.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sealit-section">
+    <div class="sealit-section-head">
+      <h2>Explore the documentation</h2>
+      <p>Built for both human engineers and coding agents.</p>
+    </div>
+    <div class="sealit-portal-grid">
+      <a class="sealit-portal" href="/guides/sshsig-signing/">
+        <h3>Zero-Secret SSHSIG Signing</h3>
+        <p>Sign receipts with your personal SSH key (TouchID / FIDO2-SK) verified against committed <code>.agent/allowed_signers</code>.</p>
+      </a>
+      <a class="sealit-portal" href="/guides/ai-agents-and-skills/">
+        <h3>AI Agents &amp; 6 Canonical Skills</h3>
+        <p>Drop-in workflows for Claude Code, Cursor, Codex, Antigravity, and GitHub Copilot via <code>/sealit-flow</code>.</p>
+      </a>
+      <a class="sealit-portal" href="/guides/polyglot-and-monorepos/">
+        <h3>Polyglot &amp; Monorepos</h3>
+        <p>Auto-discovers npm/pnpm workspaces, Cargo workspaces, and <code>go.work</code> across JS/TS, Python, Go, Rust, and Java.</p>
+      </a>
+      <a class="sealit-portal" href="/guides/ci-gitlab/">
+        <h3>GitHub Actions &amp; GitLab CI</h3>
+        <p>Generate hardened pre-install verification pipelines for GitHub Actions or GitLab CI with fork-PR protection.</p>
+      </a>
+      <a class="sealit-portal" href="/guides/scaling-audit-ledger/">
+        <h3>Scaling the Audit Ledger</h3>
+        <p>Resolve parallel-PR ledger conflicts with the 3-way merge driver and archive old epochs via <code>audit checkpoint</code>.</p>
+      </a>
+      <a class="sealit-portal" href="/reference/cli/">
+        <h3>22-Command CLI Reference</h3>
+        <p>Auto-synced directly from <code>sealit-engine.mjs</code> alongside the live JSON Schema and raw <code>/llms-full.txt</code>.</p>
+      </a>
+    </div>
+  </section>
+</div>
+
+<script>
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-copy') || '';
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      } catch {}
+    });
+  });
+</script>

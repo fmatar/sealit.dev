@@ -1,0 +1,30 @@
+# sealit (v0.0.7)
+
+> Alignment and Proof Kernel for AI Coding Agents — Spec/ADR drift guard, diff coverage & mutation gate, and cryptographic SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
+
+## Getting Started
+
+- [Why Sealit?](https://sealit.dev/getting-started/why-sealit/): The AI coding trust gap and 4-layer defense model
+- [Quickstart](https://sealit.dev/getting-started/quickstart/): 60-second setup with `npx @sealit/cli init --sshsig`
+- [Core Concepts](https://sealit.dev/getting-started/core-concepts/): INV-01..04 invariants, alignment vs proof, and session lifecycle
+
+## Guides
+
+- [AI Agents & 6 Skills](https://sealit.dev/guides/ai-agents-and-skills/): Claude Code, Cursor, Codex, Antigravity, GitHub Copilot
+- [Zero-Secret SSHSIG Signing](https://sealit.dev/guides/sshsig-signing/): Asymmetric OpenSSH receipts with `.agent/allowed_signers`
+- [GitHub Actions CI](https://sealit.dev/guides/ci-github-actions/): Trusted base-branch verification before `npm ci`
+- [GitLab CI & Self-Hosted Git](https://sealit.dev/guides/ci-gitlab/): `sealit ci-workflow --provider gitlab`, fork MR guards & secret scrubbing
+- [Polyglot & Monorepos](https://sealit.dev/guides/polyglot-and-monorepos/): JS/TS, Python, Go, Rust, Java + npm/pnpm/Cargo/go.work auto-discovery
+- [Clean Architecture Rings](https://sealit.dev/guides/clean-architecture-rings/): Concentric layer enforcement via `.archlens/policy.json`
+- [Mutation Testing & Exemptions](https://sealit.dev/guides/mutation-testing/): Diff-scoped Stryker, parallel shards, and audited exemptions
+- [Scaling the Audit Ledger](https://sealit.dev/guides/scaling-audit-ledger/): 3-way merge driver, `audit reindex`, and `audit checkpoint`
+
+## Reference & Security
+
+- [CLI Reference](https://sealit.dev/reference/cli/): All 22 commands, flags, exit codes, and environment variables
+- [Configuration Schema](https://sealit.dev/reference/configuration/): `.agent/sealit-config.json` + JSON Schema at https://sealit.dev/schemas/sealit-config.schema.json
+- [Canonical Skills](https://sealit.dev/reference/skills/): Full text of the 6 portable agent skills
+- [Receipt & Ledger Format](https://sealit.dev/reference/receipt-and-ledger/): JSONL hash chain, EPOCH_CHECKPOINT, and SSHSIG payload schema
+- [Threat Model & Trust Boundaries](https://sealit.dev/security/threat-model/): Security guarantees, replay defense, and anti-downgrade rules
+- [Capability Specifications](https://sealit.dev/security/specifications/): CAP-01 through CAP-06 specs and ADR lineage
+- [Full Single-File Manual](https://sealit.dev/llms-full.txt): Complete documentation concatenated in raw Markdown

@@ -1,0 +1,17 @@
+{
+  "name": "sealit-dev",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync-from-kernel.mjs",
+    "dev": "astro dev",
+    "build": "node scripts/sync-from-kernel.mjs --if-available && astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/starlight": "^0.43.3",
+    "astro": "^7.5.1"
+  }
+}
