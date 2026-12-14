@@ -21,6 +21,10 @@ export default defineConfig({
         baseUrl: 'https://github.com/fmatar/sealit.dev/edit/main/',
       },
       customCss: ['./src/styles/sealit.css'],
+      components: {
+        Header: './src/components/SealitHeader.astro',
+        Footer: './src/components/SealitFooter.astro',
+      },
       head: [
         {
           tag: 'link',

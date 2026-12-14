@@ -20,10 +20,12 @@
 
   --sealit-bg-surface: #111827;
   --sealit-bg-elevated: #0f172a;
-  --sealit-border: rgba(148, 163, 184, 0.18);
+  --sealit-code-bg: #0a101d;
+  --sealit-border: rgba(148, 163, 184, 0.16);
   --sealit-border-strong: rgba(224, 49, 49, 0.45);
   --sealit-seal: #e03131;
-  --sealit-seal-deep: #7f1d1d;
+  --sealit-seal-deep: #991b1b;
+  --sealit-seal-tint: rgba(224, 49, 49, 0.11);
   --sealit-verified: #2dd4bf;
   --sealit-verified-bg: rgba(45, 212, 191, 0.12);
   --sealit-muted: #94a3b8;
@@ -45,10 +47,12 @@
 
   --sealit-bg-surface: #ffffff;
   --sealit-bg-elevated: #f8fafc;
-  --sealit-border: rgba(15, 23, 42, 0.12);
+  --sealit-code-bg: #0f172a;
+  --sealit-border: rgba(15, 23, 42, 0.11);
   --sealit-border-strong: rgba(220, 38, 38, 0.35);
   --sealit-seal: #dc2626;
   --sealit-seal-deep: #991b1b;
+  --sealit-seal-tint: rgba(220, 38, 38, 0.08);
   --sealit-verified: #0f766e;
   --sealit-verified-bg: rgba(15, 118, 110, 0.1);
   --sealit-muted: #475569;
@@ -59,23 +63,83 @@ h1, h2, h3, .site-title {
   letter-spacing: -0.02em;
 }
 
-/* Splash landing page layout */
+/* ============================================================
+   Inner Documentation Page Polish (Sidebar, Tables, Tabs)
+   ============================================================ */
+.sidebar-content a[aria-current='page'] {
+  border-inline-start: 2px solid var(--sealit-seal);
+  border-radius: 0 6px 6px 0;
+  background: var(--sealit-seal-tint);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+.sl-markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.sl-markdown-content th {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: none;
+  background: var(--sealit-bg-elevated);
+  border-bottom: 1px solid var(--sealit-border);
+}
+
+.sl-markdown-content td,
+.sl-markdown-content th {
+  padding: 0.65rem 0.85rem;
+  border-color: var(--sealit-border);
+}
+
+.sl-markdown-content tr:hover td {
+  background: var(--sealit-bg-elevated);
+}
+
+.sl-markdown-content blockquote {
+  border-inline-start: 3px solid var(--sealit-seal);
+  background: var(--sealit-bg-elevated);
+  padding: 0.85rem 1.15rem;
+  border-radius: 0 6px 6px 0;
+}
+
+starlight-tabs [role='tab'][aria-selected='true'] {
+  border-bottom-color: var(--sealit-seal);
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Splash Landing Page — Tighten Starlight Frame & Full Width
+   ============================================================ */
 [data-has-hero] .hero {
   display: none;
 }
 
-.sealit-home {
-  max-width: 72rem;
-  margin: 0 auto;
-  padding: 1.5rem 0 4rem;
+[data-has-hero] .content-panel {
+  padding-block: 0.5rem 2rem;
+  border-top: 0;
 }
 
+[data-has-hero] .sl-container {
+  max-width: 76rem;
+}
+
+.sealit-home {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0.75rem 0 1.5rem;
+}
+
+/* Hero Grid */
 .sealit-hero-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 2.5rem;
-  align-items: start;
-  padding: 1.5rem 0 3.5rem;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.98fr);
+  gap: 3rem;
+  align-items: center;
+  padding: 1.5rem 0 3.75rem;
   border-bottom: 1px solid var(--sealit-border);
 }
 
@@ -84,30 +148,30 @@ h1, h2, h3, .site-title {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--sl-font-mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--sealit-seal);
-  margin-bottom: 1rem;
+  margin-bottom: 0.95rem;
 }
 
 .sealit-eyebrow::before {
   content: '';
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 0.48rem;
+  height: 0.48rem;
   background: var(--sealit-seal);
   transform: rotate(45deg);
 }
 
 .sealit-headline {
   font-family: 'Space Grotesk', system-ui, sans-serif;
-  font-size: clamp(2.15rem, 3.8vw, 3.35rem);
-  line-height: 1.08;
+  font-size: clamp(2.1rem, 3.6vw, 3.25rem);
+  line-height: 1.06;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.032em;
   color: var(--sl-color-white);
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.15rem;
 }
 
 .sealit-headline em {
@@ -116,17 +180,17 @@ h1, h2, h3, .site-title {
 }
 
 .sealit-lead {
-  font-size: 1.08rem;
+  font-size: 1.04rem;
   line-height: 1.65;
   color: var(--sealit-muted);
   max-width: 36rem;
-  margin: 0 0 1.75rem;
+  margin: 0 0 1.5rem;
 }
 
 .sealit-two-step {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
+  gap: 0.55rem;
   margin-bottom: 1.35rem;
 }
 
@@ -135,13 +199,13 @@ h1, h2, h3, .site-title {
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.68rem 0.9rem 0.68rem 1rem;
+  padding: 0.62rem 0.85rem 0.62rem 0.95rem;
   background: var(--sealit-bg-surface);
   border: 1px solid var(--sealit-border);
   border-left: 3px solid var(--sealit-seal);
   border-radius: 6px;
   font-family: var(--sl-font-mono);
-  font-size: 0.85rem;
+  font-size: 0.83rem;
 }
 
 .sealit-prompt-bar {
@@ -156,7 +220,7 @@ h1, h2, h3, .site-title {
 
 .sealit-install-cmd .step-tag {
   display: inline-block;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -180,9 +244,9 @@ h1, h2, h3, .site-title {
 
 .sealit-copy-btn {
   flex-shrink: 0;
-  padding: 0.35rem 0.75rem;
+  padding: 0.3rem 0.68rem;
   font-family: var(--sl-font-mono);
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 600;
   color: var(--sl-color-white);
   background: transparent;
@@ -201,8 +265,8 @@ h1, h2, h3, .site-title {
 .sealit-cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
+  gap: 0.7rem;
+  margin-bottom: 1.45rem;
 }
 
 .sealit-btn-primary,
@@ -210,12 +274,12 @@ h1, h2, h3, .site-title {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  padding: 0.68rem 1.2rem;
+  padding: 0.65rem 1.15rem;
   border-radius: 6px;
   font-weight: 600;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   text-decoration: none;
-  transition: transform 120ms ease, border-color 140ms ease, background 140ms ease;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
 }
 
 .sealit-btn-primary {
@@ -241,27 +305,51 @@ h1, h2, h3, .site-title {
   color: var(--sl-color-white);
 }
 
-.sealit-spec-strip {
+.sealit-compat-strip {
   display: flex;
   flex-wrap: wrap;
-  gap: 1.25rem;
+  gap: 0.5rem 1.25rem;
   font-family: var(--sl-font-mono);
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   color: var(--sealit-muted);
 }
 
-.sealit-spec-strip strong {
+.sealit-compat-strip strong {
   color: var(--sl-color-white);
   font-weight: 600;
 }
 
-/* Signature Stage 7 Receipt Inspector */
+/* ============================================================
+   Signature Component: Stage 7 Receipt Inspector
+   ============================================================ */
+.receipt-wrap {
+  position: relative;
+}
+
+.receipt-glow {
+  position: absolute;
+  inset: -18px -14px;
+  background: radial-gradient(65% 60% at 70% 25%, rgba(224, 49, 49, 0.16), transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+:root[data-theme='light'] .receipt-glow {
+  background: radial-gradient(65% 60% at 70% 25%, rgba(220, 38, 38, 0.09), transparent 72%);
+}
+
 .receipt-card {
+  position: relative;
+  z-index: 1;
   background: var(--sealit-bg-surface);
   border: 1px solid var(--sealit-border);
   border-radius: 10px;
   overflow: hidden;
-  box-shadow: 0 20px 50px -24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 56px -26px rgba(0, 0, 0, 0.42);
+}
+
+:root[data-theme='light'] .receipt-card {
+  box-shadow: 0 20px 44px -22px rgba(15, 23, 42, 0.16);
 }
 
 .receipt-header {
@@ -279,7 +367,7 @@ h1, h2, h3, .site-title {
   align-items: center;
   gap: 0.55rem;
   font-family: var(--sl-font-mono);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--sl-color-white);
 }
@@ -287,15 +375,24 @@ h1, h2, h3, .site-title {
 .receipt-badge {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
   padding: 0.2rem 0.55rem;
   border-radius: 999px;
   font-family: var(--sl-font-mono);
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--sealit-verified);
   background: var(--sealit-verified-bg);
+}
+
+.receipt-badge.is-pulsing {
+  animation: sealit-pulse 320ms ease-out;
+}
+
+@keyframes sealit-pulse {
+  0% { transform: scale(0.94); opacity: 0.65; }
+  60% { transform: scale(1.04); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
 }
 
 .receipt-tabs {
@@ -306,7 +403,7 @@ h1, h2, h3, .site-title {
 }
 
 .receipt-tab {
-  padding: 0.6rem 0.5rem;
+  padding: 0.62rem 0.45rem;
   font-family: var(--sl-font-mono);
   font-size: 0.72rem;
   font-weight: 500;
@@ -319,6 +416,10 @@ h1, h2, h3, .site-title {
   transition: color 140ms ease, border-color 140ms ease;
 }
 
+.receipt-tab:hover {
+  color: var(--sl-color-white);
+}
+
 .receipt-tab[aria-selected='true'] {
   color: var(--sl-color-white);
   border-bottom-color: var(--sealit-seal);
@@ -326,7 +427,7 @@ h1, h2, h3, .site-title {
 }
 
 .receipt-panel {
-  padding: 1.1rem 1.15rem;
+  padding: 1.05rem 1.15rem;
 }
 
 .receipt-panel[hidden] {
@@ -335,14 +436,14 @@ h1, h2, h3, .site-title {
 
 .receipt-code {
   margin: 0;
-  padding: 0.9rem 1rem;
-  background: #080d16;
+  padding: 0.95rem 1.05rem;
+  background: var(--sealit-code-bg);
   color: #e2e8f0;
   border: 1px solid rgba(148, 163, 184, 0.16);
-  border-radius: 6px;
+  border-radius: 7px;
   font-family: var(--sl-font-mono);
-  font-size: 0.77rem;
-  line-height: 1.55;
+  font-size: 0.76rem;
+  line-height: 1.58;
   overflow-x: auto;
 }
 
@@ -352,21 +453,68 @@ h1, h2, h3, .site-title {
 .receipt-code .c { color: #64748b; }
 
 .receipt-caption {
-  margin: 0.85rem 0 0;
-  font-size: 0.86rem;
+  margin: 0.8rem 0 0;
+  font-size: 0.85rem;
   line-height: 1.55;
   color: var(--sealit-muted);
 }
 
-/* Sections below the hero */
+.receipt-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 1.1rem;
+  border-top: 1px solid var(--sealit-border);
+  background: var(--sealit-bg-elevated);
+  font-family: var(--sl-font-mono);
+  font-size: 0.71rem;
+  color: var(--sealit-muted);
+}
+
+.receipt-foot-anchor {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.receipt-dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--sealit-verified);
+}
+
+.receipt-foot-copy {
+  padding: 0.22rem 0.55rem;
+  font-family: var(--sl-font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--sealit-muted);
+  background: transparent;
+  border: 1px solid var(--sealit-border);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.receipt-foot-copy:hover {
+  color: var(--sl-color-white);
+  border-color: var(--sealit-seal);
+}
+
+/* ============================================================
+   Editorial Sections Below the Hero
+   ============================================================ */
 .sealit-section {
-  padding: 3rem 0;
+  padding: 3.5rem 0;
   border-bottom: 1px solid var(--sealit-border);
 }
 
 .sealit-section:last-child {
   border-bottom: 0;
-  padding-bottom: 0;
+  padding-bottom: 0.5rem;
 }
 
 .sealit-section-head {
@@ -374,12 +522,12 @@ h1, h2, h3, .site-title {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: 0.75rem;
-  margin-bottom: 1.75rem;
+  gap: 0.5rem 2rem;
+  margin-bottom: 2rem;
 }
 
 .sealit-section-head h2 {
-  font-size: 1.65rem;
+  font-size: 1.7rem;
   margin: 0;
   color: var(--sl-color-white);
 }
@@ -387,111 +535,373 @@ h1, h2, h3, .site-title {
 .sealit-section-head p {
   margin: 0;
   color: var(--sealit-muted);
-  font-size: 0.96rem;
+  font-size: 0.95rem;
 }
 
-.sealit-invariants {
+/* Agent Transcript Showcase */
+.transcript-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  border: 1px solid var(--sealit-border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--sealit-bg-surface);
+}
+
+.transcript-pane {
+  display: flex;
+  flex-direction: column;
+}
+
+.transcript-chat {
+  border-right: 1px solid var(--sealit-border);
+}
+
+.transcript-pane-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.72rem 1.15rem;
+  border-bottom: 1px solid var(--sealit-border);
+  background: var(--sealit-bg-elevated);
+}
+
+.pane-label {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--sl-color-white);
+}
+
+.pane-meta {
+  font-family: var(--sl-font-mono);
+  font-size: 0.7rem;
+  color: var(--sealit-muted);
+}
+
+.chat-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.2rem 1.25rem;
+}
+
+.chat-msg {
+  padding: 0.8rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--sealit-border);
+  background: var(--sealit-bg-elevated);
+}
+
+.chat-user {
+  border-left: 3px solid var(--sealit-verified);
+}
+
+.chat-role {
+  font-family: var(--sl-font-mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sealit-muted);
+  margin-bottom: 0.35rem;
+}
+
+.chat-msg p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: var(--sl-color-white);
+}
+
+.checkpoint-pill {
+  margin-top: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid var(--sealit-border-strong);
+  background: var(--sealit-seal-tint);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--sl-color-white);
+}
+
+.checkpoint-tag {
+  display: inline-block;
+  font-family: var(--sl-font-mono);
+  font-size: 0.67rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--sealit-seal);
+  margin-right: 0.45rem;
+}
+
+.proof-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 1.2rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.proof-timeline li {
+  display: grid;
+  grid-template-columns: 3.9rem minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: start;
+  padding-bottom: 0.95rem;
+  border-bottom: 1px dashed var(--sealit-border);
+}
+
+.proof-timeline li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.proof-step-status {
+  display: inline-flex;
+  justify-content: center;
+  padding: 0.18rem 0.4rem;
+  border-radius: 4px;
+  font-family: var(--sl-font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-top: 0.12rem;
+}
+
+.proof-step-status.ok {
+  color: var(--sealit-verified);
+  background: var(--sealit-verified-bg);
+}
+
+.proof-step-status.seal {
+  color: #ffffff;
+  background: var(--sealit-seal);
+}
+
+.proof-timeline strong {
+  display: block;
+  font-size: 0.92rem;
+  color: var(--sl-color-white);
+  margin-bottom: 0.2rem;
+}
+
+.proof-timeline p {
+  margin: 0;
+  font-size: 0.83rem;
+  line-height: 1.48;
+  color: var(--sealit-muted);
+}
+
+/* Borderless Hairline Architectural Ledger Grid (Invariants 1-4) */
+.sealit-ledger-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.1rem;
+  border-top: 1px solid var(--sealit-border);
+  border-bottom: 1px solid var(--sealit-border);
 }
 
-.sealit-inv-card {
-  padding: 1.25rem 1.35rem;
-  background: var(--sealit-bg-surface);
-  border: 1px solid var(--sealit-border);
-  border-radius: 8px;
+.sealit-ledger-item {
+  padding: 1.65rem 1.8rem 1.65rem 0;
+}
+
+.sealit-ledger-item:nth-child(even) {
+  padding-left: 2rem;
+  padding-right: 0;
+  border-left: 1px solid var(--sealit-border);
+}
+
+.sealit-ledger-item:nth-child(1),
+.sealit-ledger-item:nth-child(2) {
+  border-bottom: 1px solid var(--sealit-border);
 }
 
 .sealit-inv-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   font-family: var(--sl-font-mono);
   font-size: 0.74rem;
   font-weight: 600;
   color: var(--sealit-seal);
-  margin-bottom: 0.35rem;
+  margin-bottom: 0.45rem;
 }
 
-.sealit-inv-card h3 {
-  font-size: 1.08rem;
+.sealit-inv-id::before {
+  content: '';
+  width: 0.38rem;
+  height: 0.38rem;
+  background: var(--sealit-seal);
+  transform: rotate(45deg);
+}
+
+.sealit-ledger-item h3 {
+  font-size: 1.12rem;
   margin: 0 0 0.45rem;
   color: var(--sl-color-white);
 }
 
-.sealit-inv-card p {
+.sealit-ledger-item p {
   margin: 0;
   font-size: 0.92rem;
-  line-height: 1.58;
+  line-height: 1.6;
   color: var(--sealit-muted);
 }
 
-.sealit-demo-frame {
-  background: #080d16;
+/* Before vs After Comparison Strip */
+.sealit-compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.compare-col {
+  padding: 1.4rem 1.55rem;
+  border-radius: 8px;
   border: 1px solid var(--sealit-border);
-  border-radius: 10px;
-  padding: 1rem;
-  text-align: center;
+  background: var(--sealit-bg-surface);
 }
 
-.sealit-demo-frame img {
-  width: 100%;
-  max-width: 860px;
-  height: auto;
-  border-radius: 6px;
-  display: block;
-  margin: 0 auto;
+.compare-after {
+  border-color: var(--sealit-border-strong);
+  background: linear-gradient(180deg, var(--sealit-seal-tint) 0%, var(--sealit-bg-surface) 42%);
 }
 
-.sealit-portal-grid {
+.compare-label {
+  font-family: var(--sl-font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--sealit-muted);
+  margin-bottom: 0.9rem;
+}
+
+.compare-after .compare-label {
+  color: var(--sealit-seal);
+}
+
+.compare-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.62rem;
+}
+
+.compare-col li {
+  position: relative;
+  padding-left: 1.3rem;
+  font-size: 0.91rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-1);
+}
+
+.compare-before li::before {
+  content: '×';
+  position: absolute;
+  left: 0;
+  font-family: var(--sl-font-mono);
+  font-weight: 700;
+  color: var(--sealit-muted);
+}
+
+.compare-after li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  font-family: var(--sl-font-mono);
+  font-weight: 700;
+  color: var(--sealit-verified);
+}
+
+/* 3-Column Documentation Quick-Jump Directory */
+.sealit-dir-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1rem;
+  gap: 2.25rem;
 }
 
-.sealit-portal {
-  display: block;
-  padding: 1.2rem 1.25rem;
-  background: var(--sealit-bg-surface);
-  border: 1px solid var(--sealit-border);
-  border-radius: 8px;
-  text-decoration: none;
-  transition: border-color 140ms ease, transform 140ms ease;
+.sealit-dir-col h3 {
+  font-family: var(--sl-font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sealit-seal);
+  margin: 0 0 0.85rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sealit-border);
 }
 
-.sealit-portal:hover {
-  border-color: var(--sealit-seal);
-  transform: translateY(-2px);
-}
-
-.sealit-portal h3 {
-  font-size: 1.02rem;
-  margin: 0 0 0.35rem;
-  color: var(--sl-color-white);
-}
-
-.sealit-portal p {
+.sealit-dir-col ul {
+  list-style: none;
   margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.5;
-  color: var(--sealit-muted);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
+.sealit-dir-col li a {
+  font-weight: 600;
+  font-size: 0.94rem;
+  color: var(--sl-color-white);
+  text-decoration: none;
+  transition: color 140ms ease;
+}
+
+.sealit-dir-col li a:hover {
+  color: var(--sealit-seal);
+}
+
+.sealit-dir-col li span {
+  display: block;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--sealit-muted);
+  margin-top: 0.12rem;
+}
+
+/* Responsive Breakpoints */
 @media (max-width: 960px) {
-  .sealit-hero-grid {
+  .sealit-hero-grid,
+  .transcript-shell,
+  .sealit-ledger-grid,
+  .sealit-compare,
+  .sealit-dir-grid {
     grid-template-columns: 1fr;
-    gap: 2rem;
   }
-  .sealit-invariants,
-  .sealit-portal-grid {
-    grid-template-columns: 1fr;
+
+  .transcript-chat {
+    border-right: 0;
+    border-bottom: 1px solid var(--sealit-border);
+  }
+
+  .sealit-ledger-item,
+  .sealit-ledger-item:nth-child(even) {
+    padding: 1.35rem 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--sealit-border);
+  }
+
+  .sealit-ledger-item:last-child {
+    border-bottom: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .sealit-btn-primary,
   .sealit-btn-secondary,
-  .sealit-portal,
   .sealit-copy-btn,
-  .receipt-tab {
+  .receipt-tab,
+  .receipt-badge,
+  .receipt-foot-copy {
     transition: none;
+    animation: none;
   }
 }

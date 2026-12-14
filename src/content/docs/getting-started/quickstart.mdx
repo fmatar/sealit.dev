@@ -46,9 +46,9 @@ Open **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **GitHub Copilo
 ```
 
 ### What happens automatically (you don't run any CLI commands)
-1. **Branch & session**: Your agent creates an isolated feature branch and starts a tracked Sealit session (`INV-01`).
-2. **Alignment check**: If specs, dependencies, schemas, or contracts changed, the agent drafts an ADR and **pauses to ask you to approve it** (`INV-03`).
-3. **Vertical-slice TDD**: Writes a failing behavioral test first, implements the minimal fix, and iterates until diff coverage and mutation checks pass (`INV-02`).
+1. **Branch & session**: Your agent creates an isolated feature branch and starts a tracked Sealit session.
+2. **Alignment check**: If specs, dependencies, schemas, or contracts changed, the agent drafts an ADR and **pauses to ask you to approve it**.
+3. **Vertical-slice TDD**: Writes a failing behavioral test first, implements the minimal fix, and iterates until diff coverage and mutation checks pass.
 4. **2-Axis Cold Review + Gate**: Spawns fresh-context Spec Fidelity and Architecture/Security reviewers, runs the measured gate, and **pauses to ask you** before signing the Stage 7 receipt (`SSHSIG` / `HMAC-SHA256`), pushing, and opening the PR.
 
   </TabItem>

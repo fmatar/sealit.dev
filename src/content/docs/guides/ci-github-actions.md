@@ -11,7 +11,7 @@ Every pull request runs in this exact sequence:
 
 1. **Block Unverified Fork PRs** — Rejects fork PRs (`head.repo.full_name != github.repository`) before checkout or secrets are touched.
 2. **Checkout (`fetch-depth: 0`, `persist-credentials: false`)** — Full Git history for merge-base and hash-chain verification without leaving tokens in `.git/config`.
-3. **Enforce Branch Flow Policy (`INV-01`)** — When `origin/develop` exists, PRs targeting `main`/`master` must originate exclusively from same-repo `develop`.
+3. **Enforce Branch Flow Policy** — When `origin/develop` exists, PRs targeting `main`/`master` must originate exclusively from same-repo `develop`.
 4. **Verify Signed Stage 7 Gate Receipt (Pre-Install)** — Extracts `.agent/scripts` from `origin/$BASE_REF` via `git archive` into a temporary directory and runs `guard verify` **before** `npm ci`, Python/Go/Rust installs, or any PR code executes.
 5. **Install Dependencies & Restore Stryker Cache** — Runs only *after* the receipt is verified, with `SEALIT_RECEIPT_KEY` scrubbed to a non-secret dummy value so PR tests cannot read the real signing key.
 6. **Measured Quality Gate (`sealit gate --no-cache`)** — Runs `config check`, `verify --chain-only`, `skill-audit`, and the full measured gate using the base branch's trusted engine.

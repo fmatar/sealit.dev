@@ -6,7 +6,7 @@
 
 - [Why Sealit?](https://sealit.dev/getting-started/why-sealit/): The AI coding trust gap and 4-layer defense model
 - [Quickstart](https://sealit.dev/getting-started/quickstart/): 60-second setup with `npx @sealit/cli init --sshsig`
-- [Core Concepts](https://sealit.dev/getting-started/core-concepts/): INV-01..04 invariants, alignment vs proof, and session lifecycle
+- [Core Concepts](https://sealit.dev/getting-started/core-concepts/): The 4 invariants, alignment vs proof, and session lifecycle
 
 ## Guides
 

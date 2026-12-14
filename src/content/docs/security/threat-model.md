@@ -31,7 +31,7 @@ Sealit is engineered around a strict, explicit threat model: **assume PR diffs, 
 ### 5. Shell Injection & Symlink Escapes
 - **Attack**: Injecting shell metacharacters into `.agent/sealit-config.json` commands, or planting symlinks at `.agent/allowed_signers`, `docs/AUDIT_CHAIN.jsonl`, `.agent/skills/*`, or Stryker incremental caches to overwrite files outside the repo.
 - **Defense**:
-  - `INV-04`: All configured commands run via `execFileSync` argument arrays with `shell: false`.
+  - **Shell-free execution (Invariant 4)**: All configured commands run via `execFileSync` argument arrays with `shell: false`.
   - Path confinement (`resolveInsideRepo`, `assertNoSymlinkAncestors`, `lstatSync` symlink refusal) guards every file write, installer target, archive hop, and mutation cache path.
 
 ### 6. Accidental Secret Leaks & Case-Variant Bypass

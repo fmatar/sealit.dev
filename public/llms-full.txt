@@ -12,17 +12,17 @@ Sealit separates software delivery into two distinct concerns: **Alignment** (ar
 
 ## The 4 Constitutional Invariants
 
-### `INV-01` — Protected-Branch Git Flow & Session Isolation
+### Invariant 1 — Protected-Branch Git Flow & Session Isolation
 Direct commits, merges, or pushes to `main`, `master`, or `develop` are blocked by local Git hooks and CI. Every commit requires an active session in `.agent/.sealit-session.json` matching the current branch (started via `sealit begin --checkout` or `--worktree`). Feature/fix/chore PRs target `develop` (or `main` on trunk-only repos); releases to `main` originate exclusively from `develop`.
 
-### `INV-02` — Single-Path Measured Gate
+### Invariant 2 — Single-Path Measured Gate
 There is exactly one verification entry point: `sealit gate`.
 - **`docs-only` mode**: If every changed file is documentation/Markdown, the gate verifies spec/ADR alignment and secret scanning without wasting minutes on full build/mutation runs.
 - **`code` mode**: Runs spec/ADR drift, concentric architecture ring checks, diff secret scanning, lint, build, unit tests, diff line coverage, and diff-scoped mutation testing on changed hunks.
 
 The result is stamped into `.agent/.sealit-session.json` bound to `headSha`, `baseSha`, and `treeSha`. Changing a single byte of code invalidates the gate stamp.
 
-### `INV-03` — Spec, Dependency & Architecture Alignment
+### Invariant 3 — Spec, Dependency & Architecture Alignment
 Mutations to governance-sensitive paths trigger `sealit drift`:
 - `PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*.md`
 - `.archlens/policy.json`, CI workflows, `.agent/scripts/*`
@@ -31,7 +31,7 @@ Mutations to governance-sensitive paths trigger `sealit drift`:
 
 Drifted branches fail `sealit gate` until a human creates and approves an ADR (`sealit adr create` → `sealit adr decide --status approve`).
 
-### `INV-04` — Shell-Free Execution
+### Invariant 4 — Shell-Free Execution
 Every command configured in `.agent/sealit-config.json` is parsed into an argument vector and executed via `child_process.execFileSync` with `shell: false`. Shell metacharacters (`;`, `&&`, `|`, `` ` ``, `$()`) are rejected at config validation time.
 
 ## The 5-Stage Pull Request Lifecycle
@@ -90,9 +90,9 @@ Open **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **GitHub Copilo
 ```
 
 ### What happens automatically (you don't run any CLI commands)
-1. **Branch & session**: Your agent creates an isolated feature branch and starts a tracked Sealit session (`INV-01`).
-2. **Alignment check**: If specs, dependencies, schemas, or contracts changed, the agent drafts an ADR and **pauses to ask you to approve it** (`INV-03`).
-3. **Vertical-slice TDD**: Writes a failing behavioral test first, implements the minimal fix, and iterates until diff coverage and mutation checks pass (`INV-02`).
+1. **Branch & session**: Your agent creates an isolated feature branch and starts a tracked Sealit session.
+2. **Alignment check**: If specs, dependencies, schemas, or contracts changed, the agent drafts an ADR and **pauses to ask you to approve it**.
+3. **Vertical-slice TDD**: Writes a failing behavioral test first, implements the minimal fix, and iterates until diff coverage and mutation checks pass.
 4. **2-Axis Cold Review + Gate**: Spawns fresh-context Spec Fidelity and Architecture/Security reviewers, runs the measured gate, and **pauses to ask you** before signing the Stage 7 receipt (`SSHSIG` / `HMAC-SHA256`), pushing, and opening the PR.
 
   
@@ -164,15 +164,15 @@ Sealit turns those rules into a **mechanical, zero-dependency proof kernel**:
 
 | Failure Mode | What Sealit Enforces |
 | :--- | :--- |
-| Agent commits directly to `main` / `develop` | 4-layer Git hooks (`pre-commit`, `pre-merge-commit`, `pre-push`, `post-merge`) block protected branches and require an active session (`INV-01`). |
-| Silent spec, dependency, or contract changes | `sealit drift` detects mutations to `PRODUCT.md`, `docs/specs/*`, lockfiles/manifests, schemas, OpenAPI specs, and `.archlens/policy.json`, blocking merge until a human approves an ADR (`INV-03`). |
-| Shallow or stale test claims | `sealit gate` measures fresh diff coverage and diff-scoped mutation scores directly on changed hunks, failing closed on stale reports or unimported `0%` files (`INV-02`). |
+| Agent commits directly to `main` / `develop` | 4-layer Git hooks (`pre-commit`, `pre-merge-commit`, `pre-push`, `post-merge`) block protected branches and require an active session. |
+| Silent spec, dependency, or contract changes | `sealit drift` detects mutations to `PRODUCT.md`, `docs/specs/*`, lockfiles/manifests, schemas, OpenAPI specs, and `.archlens/policy.json`, blocking merge until a human approves an ADR. |
+| Shallow or stale test claims | `sealit gate` measures fresh diff coverage and diff-scoped mutation scores directly on changed hunks, failing closed on stale reports or unimported `0%` files. |
 | PR tampers with the verifier or steals CI secrets | CI extracts `.agent/scripts` and `.agent/allowed_signers` from the **protected base branch** (`origin/<base>`) and verifies the Stage 7 receipt **before** `npm ci` or untrusted PR code runs. |
 | Agent signs its own receipt | In hardened `SSHSIG` mode, receipts require your personal SSH key (TouchID / Secretive / FIDO2-SK) matched against committed `.agent/allowed_signers`. |
 
 ## Built to Be Auditable
 
-Sealit ships with **zero runtime npm dependencies** across 16 small ESM modules (`<= 850` LOC each, `< 150 kB` tarball) and executes every configured command via `execFileSync` argument arrays with zero shell interpolation (`INV-04`).
+Sealit ships with **zero runtime npm dependencies** across 16 small ESM modules (`<= 850` LOC each, `< 150 kB` tarball) and executes every configured command via `execFileSync` argument arrays with zero shell interpolation.
 
 Next: [Quickstart in 60 seconds →](/getting-started/quickstart/)
 
@@ -284,7 +284,7 @@ Every pull request runs in this exact sequence:
 
 1. **Block Unverified Fork PRs** — Rejects fork PRs (`head.repo.full_name != github.repository`) before checkout or secrets are touched.
 2. **Checkout (`fetch-depth: 0`, `persist-credentials: false`)** — Full Git history for merge-base and hash-chain verification without leaving tokens in `.git/config`.
-3. **Enforce Branch Flow Policy (`INV-01`)** — When `origin/develop` exists, PRs targeting `main`/`master` must originate exclusively from same-repo `develop`.
+3. **Enforce Branch Flow Policy** — When `origin/develop` exists, PRs targeting `main`/`master` must originate exclusively from same-repo `develop`.
 4. **Verify Signed Stage 7 Gate Receipt (Pre-Install)** — Extracts `.agent/scripts` from `origin/$BASE_REF` via `git archive` into a temporary directory and runs `guard verify` **before** `npm ci`, Python/Go/Rust installs, or any PR code executes.
 5. **Install Dependencies & Restore Stryker Cache** — Runs only *after* the receipt is verified, with `SEALIT_RECEIPT_KEY` scrubbed to a non-secret dummy value so PR tests cannot read the real signing key.
 6. **Measured Quality Gate (`sealit gate --no-cache`)** — Runs `config check`, `verify --chain-only`, `skill-audit`, and the full measured gate using the base branch's trusted engine.
@@ -342,7 +342,7 @@ Ask Claude Code or Antigravity:
 /sealit ci-workflow --provider gitlab
 ```
 
-If you are adding `.gitlab-ci.yml` on a governed branch, `/sealit-flow` will also guide you through approving an ADR for the new CI workflow (`INV-03`).
+If you are adding `.gitlab-ci.yml` on a governed branch, `/sealit-flow` will also guide you through approving an ADR for the new CI workflow.
 
   
   ### Under the Hood (CLI)
@@ -453,7 +453,7 @@ npx @sealit/cli gate --no-cache
 }
 ```
 
-## Policy Governance (`INV-03`) & Opting Out
+## Policy Governance & Opting Out
 
 - Any change to `.archlens/policy.json` triggers `ARCHITECTURE_POLICY_DRIFT` and requires a human-approved ADR (`/sealit-adr`) so an agent can never weaken layer boundaries silently.
 - Ring checks are **completely optional**: `sealit init` only scaffolds `.archlens/policy.json` when ring directories exist, or you can disable it with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`.
@@ -494,7 +494,7 @@ If a surviving mutant is genuinely **equivalent** (no observable behavior change
 Inspect the surviving mutants on this diff. Kill every real behavioral survivor with a test; if any mutant is strictly equivalent, propose an exemption and ask me to approve it.
 ```
 
-Your agent will never silently waive mutants — adding an exemption edits `.agent/sealit-config.json`, which triggers `INV-03` drift review and requires your explicit approval.
+Your agent will never silently waive mutants — adding an exemption edits `.agent/sealit-config.json`, which triggers drift review and requires your explicit approval.
 
   
   ### Under the Hood (CLI)
@@ -947,7 +947,7 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
 | `name` | `string` | **Yes** | Unique module identifier (e.g. `"root"`, `"api"`, `"crates-core"`) |
 | `path` | `string` | **Yes** | Relative directory inside the repository (`"."` for single-package repos) |
 | `language` | `string` | No | `javascript`, `typescript`, `python`, `go`, `rust`, `java`, or custom |
-| `commands.lint` | `string | string[] | null` | No | Shell-free lint command (executed via `execFileSync`, `INV-04`) |
+| `commands.lint` | `string | string[] | null` | No | Shell-free lint command (executed via `execFileSync`) |
 | `commands.build` | `string | string[] | null` | No | Shell-free build command |
 | `commands.test` | `string | string[] | null` | No | Shell-free unit test command |
 | `commands.coverage` | `string | string[] | null` | No | Shell-free coverage command producing LCOV, Cobertura, JaCoCo, or Go `coverprofile` |
@@ -1899,7 +1899,7 @@ Sealit is engineered around a strict, explicit threat model: **assume PR diffs, 
 ### 5. Shell Injection & Symlink Escapes
 - **Attack**: Injecting shell metacharacters into `.agent/sealit-config.json` commands, or planting symlinks at `.agent/allowed_signers`, `docs/AUDIT_CHAIN.jsonl`, `.agent/skills/*`, or Stryker incremental caches to overwrite files outside the repo.
 - **Defense**:
-  - `INV-04`: All configured commands run via `execFileSync` argument arrays with `shell: false`.
+  - **Shell-free execution (Invariant 4)**: All configured commands run via `execFileSync` argument arrays with `shell: false`.
   - Path confinement (`resolveInsideRepo`, `assertNoSymlinkAncestors`, `lstatSync` symlink refusal) guards every file write, installer target, archive hop, and mutation cache path.
 
 ### 6. Accidental Secret Leaks & Case-Variant Bypass

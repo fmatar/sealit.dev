@@ -27,7 +27,7 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
 | `name` | `string` | **Yes** | Unique module identifier (e.g. `"root"`, `"api"`, `"crates-core"`) |
 | `path` | `string` | **Yes** | Relative directory inside the repository (`"."` for single-package repos) |
 | `language` | `string` | No | `javascript`, `typescript`, `python`, `go`, `rust`, `java`, or custom |
-| `commands.lint` | `string | string[] | null` | No | Shell-free lint command (executed via `execFileSync`, `INV-04`) |
+| `commands.lint` | `string | string[] | null` | No | Shell-free lint command (executed via `execFileSync`) |
 | `commands.build` | `string | string[] | null` | No | Shell-free build command |
 | `commands.test` | `string | string[] | null` | No | Shell-free unit test command |
 | `commands.coverage` | `string | string[] | null` | No | Shell-free coverage command producing LCOV, Cobertura, JaCoCo, or Go `coverprofile` |

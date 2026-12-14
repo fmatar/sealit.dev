@@ -1,61 +1,76 @@
 ---
+const rawReceiptJson = JSON.stringify(
+  {
+    event: 'STAGE_7_GATE_RECEIPT_SIGNED',
+    headSha: '90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4',
+    treeSha: '7215aa31de8d622b7d70217bca80d19d5befd078',
+    diffCoveragePct: 99.3,
+    mutationPct: 60.67,
+    reviewer: '@fmatar',
+    signature: { alg: 'SSHSIG', namespace: 'sealit-receipt' },
+  },
+  null,
+  2
+);
 ---
-<div class="receipt-card" data-receipt-inspector>
-  <div class="receipt-header">
-    <span class="receipt-title">
-      <svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">
-        <polygon fill="#E03131" points="35.1,13 40.4,13 21.4,32 57.4,68 38.4,87 35.1,87 13,64.9 13,35.1" />
-        <polygon fill="#E03131" points="64.9,87 59.6,87 78.6,68 42.6,32 61.6,13 64.9,13 87,35.1 87,64.9" />
-      </svg>
-      Claude Code / Antigravity &rarr; Proof Kernel
-    </span>
-    <span class="receipt-badge" data-receipt-badge>1 PROMPT</span>
-  </div>
+<div class="receipt-wrap">
+  <div class="receipt-glow" aria-hidden="true"></div>
+  <div class="receipt-card" data-receipt-inspector>
+    <div class="receipt-header">
+      <span class="receipt-title">
+        <svg width="16" height="16" viewBox="0 0 100 100" aria-hidden="true">
+          <polygon fill="#E03131" points="35.1,13 40.4,13 21.4,32 57.4,68 38.4,87 35.1,87 13,64.9 13,35.1" />
+          <polygon fill="#E03131" points="64.9,87 59.6,87 78.6,68 42.6,32 61.6,13 64.9,13 87,35.1 87,64.9" />
+        </svg>
+        Claude Code / Antigravity &rarr; Proof Kernel
+      </span>
+      <span class="receipt-badge" data-receipt-badge>1 PROMPT</span>
+    </div>
 
-  <div class="receipt-tabs" role="tablist" aria-label="Prompt-to-proof lifecycle">
-    <button class="receipt-tab" role="tab" type="button" aria-selected="true" data-tab="prompt" data-badge="1 PROMPT">
-      1. Prompt
-    </button>
-    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="gate" data-badge="GATE PASSED">
-      2. Gate
-    </button>
-    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="receipt" data-badge="SSHSIG SEALED">
-      3. Receipt
-    </button>
-    <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="ci" data-badge="PRE-INSTALL">
-      4. CI Verify
-    </button>
-  </div>
+    <div class="receipt-tabs" role="tablist" aria-label="Prompt-to-proof lifecycle">
+      <button class="receipt-tab" role="tab" type="button" aria-selected="true" data-tab="prompt" data-badge="1 PROMPT">
+        1. Prompt
+      </button>
+      <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="gate" data-badge="GATE PASSED">
+        2. Gate
+      </button>
+      <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="receipt" data-badge="SSHSIG SEALED">
+        3. Receipt
+      </button>
+      <button class="receipt-tab" role="tab" type="button" aria-selected="false" data-tab="ci" data-badge="PRE-INSTALL">
+        4. CI Verify
+      </button>
+    </div>
 
-  <div class="receipt-panel" role="tabpanel" data-panel="prompt">
-    <pre class="receipt-code"><code><span class="c"># What YOU type in Claude Code, Antigravity, Cursor, or Codex:</span>
+    <div class="receipt-panel" role="tabpanel" data-panel="prompt">
+      <pre class="receipt-code"><code><span class="c"># What YOU type in Claude Code, Antigravity, Cursor, or Codex:</span>
 <span class="v">/sealit-flow</span> Add token-bucket rate limiting to POST /api/login
 
-<span class="c"># What your agent runs automatically (you never type these):</span>
+<span class="c"># What your agent orchestrates automatically:</span>
 1. sealit begin --checkout          <span class="c"># isolated branch + session</span>
 2. sealit drift                     <span class="c"># pauses if specs/deps changed</span>
 3. Red &rarr; Green &rarr; Refactor TDD       <span class="c"># vertical slice + tests</span>
 4. sealit gate --no-cache           <span class="c"># diff coverage + mutation</span>
 5. 2-axis cold review &rarr; <span class="s">asks you to seal &amp; push</span></code></pre>
-    <p class="receipt-caption">
-      Run <code>init</code> once per repo. After that, prompt your agent normally with <code>/sealit-flow</code> and approve only the 4 human checkpoints (ADR, receipt, push, merge).
-    </p>
-  </div>
+      <p class="receipt-caption">
+        Run <code>init</code> once per repo. After that, prompt your agent normally with <code>/sealit-flow</code> and approve only the 4 human checkpoints (ADR, receipt, push, merge).
+      </p>
+    </div>
 
-  <div class="receipt-panel" role="tabpanel" data-panel="gate" hidden>
-    <pre class="receipt-code"><code><span class="c">$ sealit gate --no-cache  (invoked by /sealit-flow)</span>
+    <div class="receipt-panel" role="tabpanel" data-panel="gate" hidden>
+      <pre class="receipt-code"><code><span class="c">$ sealit gate --no-cache  (invoked by /sealit-flow)</span>
 [gate] Checking spec/ADR drift, arch rings &amp; secrets (mode=code)...
 [gate] Running lint (root)...
 [gate] Measuring diff coverage (root)...      <span class="v">99.3% &gt;= 85%</span>
 [gate] Running 7 mutation shards (par=3)...   <span class="v">60.7% &gt;= 52%</span>
 <span class="v">Gate PASSED [mode=code, head=90514cc3]</span></code></pre>
-    <p class="receipt-caption">
-      Your agent cannot fake a green check. Coverage and diff-scoped mutation scores are parsed fresh from changed hunks via shell-free <code>execFileSync</code> (<code>INV-04</code>).
-    </p>
-  </div>
+      <p class="receipt-caption">
+        Your agent cannot fake a green check. Coverage and diff-scoped mutation scores are parsed fresh from changed hunks via shell-free <code>execFileSync</code>.
+      </p>
+    </div>
 
-  <div class="receipt-panel" role="tabpanel" data-panel="receipt" hidden>
-    <pre class="receipt-code"><code><span class="c">// Appended to docs/AUDIT_CHAIN.jsonl after you approve</span>
+    <div class="receipt-panel" role="tabpanel" data-panel="receipt" hidden>
+      <pre class="receipt-code"><code><span class="c">// Appended to docs/AUDIT_CHAIN.jsonl after you approve</span>
 &#123;
   <span class="k">"event"</span>: <span class="s">"STAGE_7_GATE_RECEIPT_SIGNED"</span>,
   <span class="k">"headSha"</span>: <span class="s">"90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4"</span>,
@@ -65,20 +80,29 @@
   <span class="k">"reviewer"</span>: <span class="s">"@fmatar"</span>,
   <span class="k">"signature"</span>: &#123; <span class="k">"alg"</span>: <span class="v">"SSHSIG"</span>, <span class="k">"namespace"</span>: <span class="s">"sealit-receipt"</span> &#125;
 &#125;</code></pre>
-    <p class="receipt-caption">
-      Binds <code>HEAD</code>, content <code>treeSha</code>, spec/ADR hashes, and measured proof with your SSH key — surviving Squash, <code>--no-ff</code>, and fast-forward merges.
-    </p>
-  </div>
+      <p class="receipt-caption">
+        Binds <code>HEAD</code>, content <code>treeSha</code>, spec/ADR hashes, and measured proof with your SSH key — surviving Squash, <code>--no-ff</code>, and fast-forward merges.
+      </p>
+    </div>
 
-  <div class="receipt-panel" role="tabpanel" data-panel="ci" hidden>
-    <pre class="receipt-code"><code><span class="c"># Runs BEFORE npm ci or any PR code executes</span>
+    <div class="receipt-panel" role="tabpanel" data-panel="ci" hidden>
+      <pre class="receipt-code"><code><span class="c"># Runs BEFORE npm ci or any PR code executes</span>
 git archive "origin/$BASE_REF" .agent/scripts | tar -x -C "$TRUSTED_DIR"
 node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" \
   guard verify --sha "$PR_HEAD_SHA" --branch "$HEAD_REF"
 <span class="v">Receipt VERIFIED against origin/develop:.agent/allowed_signers</span></code></pre>
-    <p class="receipt-caption">
-      CI extracts the verifier and <code>allowed_signers</code> from the protected base branch — never trusting the PR's copy — blocking fork spoofing, replays, and HMAC downgrades.
-    </p>
+      <p class="receipt-caption">
+        CI extracts the verifier and <code>allowed_signers</code> from the protected base branch — never trusting the PR's copy — blocking fork spoofing, replays, and HMAC downgrades.
+      </p>
+    </div>
+
+    <div class="receipt-foot">
+      <span class="receipt-foot-anchor">
+        <span class="receipt-dot" aria-hidden="true"></span>
+        Anchor: <code>origin/develop:.agent/allowed_signers</code>
+      </span>
+      <button class="receipt-foot-copy" type="button" data-copy={rawReceiptJson}>Copy Receipt JSON</button>
+    </div>
   </div>
 </div>
 
@@ -96,6 +120,9 @@ node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" \
         });
         if (badge && tab.getAttribute('data-badge')) {
           badge.textContent = tab.getAttribute('data-badge');
+          badge.classList.remove('is-pulsing');
+          void badge.offsetWidth;
+          badge.classList.add('is-pulsing');
         }
       });
     });

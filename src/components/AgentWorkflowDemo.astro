@@ -1,0 +1,85 @@
+---
+---
+<div class="transcript-shell">
+  <div class="transcript-pane transcript-chat">
+    <div class="transcript-pane-bar">
+      <span class="pane-label">Your Agent Chat</span>
+      <span class="pane-meta">Claude Code &middot; Antigravity &middot; Cursor &middot; Codex</span>
+    </div>
+
+    <div class="chat-feed">
+      <div class="chat-msg chat-user">
+        <div class="chat-role">You</div>
+        <p><code>/sealit-flow</code> Add token-bucket rate limiting to <code>POST /api/login</code> with <code>429 Retry-After</code> headers</p>
+      </div>
+
+      <div class="chat-msg chat-agent">
+        <div class="chat-role">Agent &middot; Automated</div>
+        <p>Started branch <code>feat/L-42-rate-limit-login</code>. Added <code>rate-limiter-flexible</code> to <code>package.json</code>, which triggered dependency drift.</p>
+        <div class="checkpoint-pill">
+          <span class="checkpoint-tag">Checkpoint 1</span>
+          Drafted <code>ADR-014</code> with trade-offs &amp; rollback — approve before continuing?
+        </div>
+      </div>
+
+      <div class="chat-msg chat-user">
+        <div class="chat-role">You</div>
+        <p>Approved. Keep going.</p>
+      </div>
+
+      <div class="chat-msg chat-agent">
+        <div class="chat-role">Agent &middot; Measured &amp; Cold-Reviewed</div>
+        <p>Implemented vertical slice with Red-Green-Refactor TDD. Both cold reviewers (Spec Fidelity &amp; Architecture/Security) approved with 0 blockers.</p>
+        <div class="checkpoint-pill checkpoint-seal">
+          <span class="checkpoint-tag">Checkpoint 2</span>
+          Gate passed (<code>99.3%</code> diff cov, <code>60.7%</code> mutation). Sign Stage 7 SSHSIG receipt &amp; open PR?
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="transcript-pane transcript-proof">
+    <div class="transcript-pane-bar">
+      <span class="pane-label">Mechanical Proof Kernel</span>
+      <span class="pane-meta">Zero manual commands typed</span>
+    </div>
+
+    <ol class="proof-timeline">
+      <li>
+        <span class="proof-step-status ok">OK</span>
+        <div>
+          <strong>Branch &amp; session isolated</strong>
+          <p><code>feat/L-42-rate-limit-login</code> locked to session <code>#L-42</code>; protected branches untouched.</p>
+        </div>
+      </li>
+      <li>
+        <span class="proof-step-status ok">OK</span>
+        <div>
+          <strong>ADR-014 approved &amp; hashed</strong>
+          <p>Dependency drift resolved and bound into receipt <code>adrHashes</code>.</p>
+        </div>
+      </li>
+      <li>
+        <span class="proof-step-status ok">OK</span>
+        <div>
+          <strong>Diff measured on changed hunks</strong>
+          <p><code>99.3%</code> line coverage, <code>60.7%</code> parallel mutation kill score, <code>0</code> secrets, <code>0</code> ring violations.</p>
+        </div>
+      </li>
+      <li>
+        <span class="proof-step-status ok">OK</span>
+        <div>
+          <strong>2-axis cold review passed</strong>
+          <p>Fresh-context Spec Fidelity + Architecture/Security reviewers returned <code>approve</code>.</p>
+        </div>
+      </li>
+      <li class="proof-sealed">
+        <span class="proof-step-status seal">SEALED</span>
+        <div>
+          <strong>Stage 7 SSHSIG receipt verified</strong>
+          <p>Signed by your SSH key &rarr; appended to <code>docs/AUDIT_CHAIN.jsonl</code> &rarr; validated in CI before <code>npm ci</code>.</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</div>

@@ -141,7 +141,7 @@ Sealit reads \`.agent/sealit-config.json\` at repository root and validates it s
 | \`name\` | \`string\` | **Yes** | Unique module identifier (e.g. \`"root"\`, \`"api"\`, \`"crates-core"\`) |
 | \`path\` | \`string\` | **Yes** | Relative directory inside the repository (\`"."\` for single-package repos) |
 | \`language\` | \`string\` | No | \`javascript\`, \`typescript\`, \`python\`, \`go\`, \`rust\`, \`java\`, or custom |
-| \`commands.lint\` | \`string \| string[] \| null\` | No | Shell-free lint command (executed via \`execFileSync\`, \`INV-04\`) |
+| \`commands.lint\` | \`string \| string[] \| null\` | No | Shell-free lint command (executed via \`execFileSync\`) |
 | \`commands.build\` | \`string \| string[] \| null\` | No | Shell-free build command |
 | \`commands.test\` | \`string \| string[] \| null\` | No | Shell-free unit test command |
 | \`commands.coverage\` | \`string \| string[] \| null\` | No | Shell-free coverage command producing LCOV, Cobertura, JaCoCo, or Go \`coverprofile\` |
@@ -312,7 +312,7 @@ function buildLlmsEndpoints(version) {
 
 - [Why Sealit?](https://sealit.dev/getting-started/why-sealit/): The AI coding trust gap and 4-layer defense model
 - [Quickstart](https://sealit.dev/getting-started/quickstart/): 60-second setup with \`npx @sealit/cli init --sshsig\`
-- [Core Concepts](https://sealit.dev/getting-started/core-concepts/): INV-01..04 invariants, alignment vs proof, and session lifecycle
+- [Core Concepts](https://sealit.dev/getting-started/core-concepts/): The 4 invariants, alignment vs proof, and session lifecycle
 
 ## Guides
 

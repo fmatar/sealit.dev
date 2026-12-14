@@ -62,7 +62,7 @@ npx @sealit/cli gate --no-cache
 }
 ```
 
-## Policy Governance (`INV-03`) & Opting Out
+## Policy Governance & Opting Out
 
 - Any change to `.archlens/policy.json` triggers `ARCHITECTURE_POLICY_DRIFT` and requires a human-approved ADR (`/sealit-adr`) so an agent can never weaken layer boundaries silently.
 - Ring checks are **completely optional**: `sealit init` only scaffolds `.archlens/policy.json` when ring directories exist, or you can disable it with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`.
