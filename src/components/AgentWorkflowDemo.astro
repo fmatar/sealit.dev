@@ -18,7 +18,7 @@
         <p>Started branch <code>feat/L-42-rate-limit-login</code>. Added <code>rate-limiter-flexible</code> to <code>package.json</code>, which triggered dependency drift.</p>
         <div class="checkpoint-pill">
           <span class="checkpoint-tag">Checkpoint 1</span>
-          Drafted <code>ADR-014</code> with trade-offs &amp; rollback — approve before continuing?
+          Drafted <code>ADR-20261229-a4f91c</code> with trade-offs &amp; rollback — sign approval before continuing?
         </div>
       </div>
 
@@ -55,8 +55,8 @@
       <li>
         <span class="proof-step-status ok">OK</span>
         <div>
-          <strong>ADR-014 approved &amp; hashed</strong>
-          <p>Dependency drift resolved and bound into receipt <code>adrHashes</code>.</p>
+          <strong>ADR signed &amp; hashed</strong>
+          <p>Signed via OpenSSH <code>sealit-adr</code> namespace and bound into receipt <code>adrHashes</code>.</p>
         </div>
       </li>
       <li>
@@ -77,7 +77,7 @@
         <span class="proof-step-status seal">SEALED</span>
         <div>
           <strong>Stage 7 SSHSIG receipt verified</strong>
-          <p>Signed by your SSH key &rarr; appended to <code>docs/AUDIT_CHAIN.jsonl</code> &rarr; validated in CI before <code>npm ci</code>.</p>
+          <p>Signed by your SSH key &rarr; written to <code>docs/audit/records/</code> &rarr; validated in CI before <code>npm ci</code>.</p>
         </div>
       </li>
     </ol>

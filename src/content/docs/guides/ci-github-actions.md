@@ -9,21 +9,37 @@ description: Pre-install receipt verification, trusted base-branch engine extrac
 
 Every pull request runs in this exact sequence:
 
-1. **Block Unverified Fork PRs** — Rejects fork PRs (`head.repo.full_name != github.repository`) before checkout or secrets are touched.
-2. **Checkout (`fetch-depth: 0`, `persist-credentials: false`)** — Full Git history for merge-base and hash-chain verification without leaving tokens in `.git/config`.
+1. **Block Unverified Fork PRs** — Rejects fork PRs (`head.repo.full_name != github.repository`) before checkout or secrets are touched, printing the exact maintainer import command (`sealit fork-pr <number>`).
+2. **Checkout (`fetch-depth: 0`, `persist-credentials: false`, 40-char commit-SHA pinned)** — Full Git history for merge-base and audit verification without leaving tokens in `.git/config`; every Sealit-generated GitHub Action (`actions/checkout`, `actions/setup-node`, `actions/cache/*`, and polyglot setup actions) is pinned to a 40-character commit SHA.
 3. **Enforce Branch Flow Policy** — When `origin/develop` exists, PRs targeting `main`/`master` must originate exclusively from same-repo `develop`.
-4. **Verify Signed Stage 7 Gate Receipt (Pre-Install)** — Extracts `.agent/scripts` from `origin/$BASE_REF` via `git archive` into a temporary directory and runs `guard verify` **before** `npm ci`, Python/Go/Rust installs, or any PR code executes.
+4. **Verify Signed Stage 7 Gate Receipt & ADR Signatures (Pre-Install)** — Extracts `.agent/scripts` from `origin/$BASE_REF` via `git archive` into a temporary directory and runs `guard verify` (validating both the Stage 7 receipt and any committed ADR decision signatures) **before** `npm ci`, Python/Go/Rust installs, or any PR code executes.
 5. **Install Dependencies & Restore Stryker Cache** — Runs only *after* the receipt is verified, with `SEALIT_RECEIPT_KEY` scrubbed to a non-secret dummy value so PR tests cannot read the real signing key.
 6. **Measured Quality Gate (`sealit gate --no-cache`)** — Runs `config check`, `verify --chain-only`, `skill-audit`, and the full measured gate using the base branch's trusted engine.
 
-## Generate or Upgrade the Workflow
+## Generate, Upgrade & Protect Branches
 
 ```bash
-# Generate or upgrade .github/workflows/sealit-quality-gate.yml
+# Refresh vendored kernel, skills, hooks & SHA-pinned workflow (preserves sealit-config.json + drafts ADR)
+npx @sealit/cli upgrade
+
+# Or regenerate .github/workflows/sealit-quality-gate.yml directly
 npx @sealit/cli ci-workflow --provider github --force
 
-# Configure GitHub branch protection rules automatically (requires gh CLI)
+# Configure GitHub branch protection rules (defaults strict: false so parallel PRs don't force O(N^2) re-gates; pass --strict to require up-to-date branches)
 npx @sealit/cli protect develop main --approvals 1
+```
+
+## Reviewing & Sealing External Fork Pull Requests (`sealit fork-pr`)
+
+Because external forks do not hold maintainer SSH keys (or CI secrets), fork PRs are imported into a governed same-repo branch for review, gating, and sealing:
+
+```bash
+# Fetches refs/pull/42/head into local branch fork/pr-42 and starts a tracked session
+npx @sealit/cli fork-pr 42
+
+# Review the code, run the measured gate, and seal with your maintainer key
+npx @sealit/cli gate --no-cache
+npx @sealit/cli review record --verdict approve --reviewer "@maintainer" --commit
 ```
 
 ## Multi-Language Toolchain Auto-Detection

@@ -10,10 +10,12 @@ Sealit is written in zero-dependency Node.js, while its verification engine nati
 | Language | Auto-Detected Commands | Coverage Format | Mutation Parser |
 | :--- | :--- | :--- | :--- |
 | **JavaScript / TypeScript** | `npm` / `pnpm` / `yarn` / `bun`, `node --test`, Vitest, Jest, c8 | LCOV (`coverage/lcov.info`) | StrykerJS JSON (`reports/mutation/mutation.json`) |
-| **Python** | `pytest`, `pytest --cov` | Cobertura XML (`coverage.xml`) | `mutmut` |
-| **Go** | `go test -coverprofile=coverage.out ./...` | Go `coverprofile` (`coverage.out`) | `go-mutesting` |
-| **Rust** | `cargo test`, `cargo llvm-cov --lcov` | LCOV (`lcov.info`) | `cargo-mutants` |
-| **Java (Maven / Gradle)** | `mvn test`, `./gradlew test`, JaCoCo | JaCoCo XML (`jacoco.xml`) | PIT (`mutations.xml`) |
+| **Python** | `pytest`, `pytest --cov --cov-report=xml:coverage/coverage.xml` | Cobertura XML (`coverage/coverage.xml`) | `mutmut` |
+| **Go** | `go test -coverprofile=coverage/cover.out ./...` | Go `coverprofile` (`coverage/cover.out`) | `go-mutesting` |
+| **Rust** | `cargo clippy`, `cargo test`, `cargo llvm-cov --lcov` | LCOV (`coverage/lcov.info`) | `cargo-mutants` |
+| **Java (Maven / Gradle)** | `mvn test`, `./gradlew test`, JaCoCo | JaCoCo XML (`jacoco.xml` / `jacocoTestReport.xml`) | PIT (`mutations.xml`) |
+
+`sealit init` and `sealit upgrade` also automatically provision stack-appropriate `.gitignore` rules (`node_modules/`, `__pycache__/`, `.pytest_cache/`, `.coverage`, `target/`, `.gradle/`, `build/`) so coverage and build outputs never dirty your working tree before sealing a receipt.
 
 ## Workspace Monorepo Auto-Discovery
 

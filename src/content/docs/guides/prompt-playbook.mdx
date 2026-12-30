@@ -5,7 +5,7 @@ description: How to drive Sealit entirely through prompts in Claude Code, Antigr
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Once `npx --yes @sealit/cli init --sshsig` has been run once, **you never need to memorize or type Sealit CLI commands**. You prompt your coding agent using 6 slash skills, your agent executes the proof kernel deterministically under the hood, and it pauses strictly at **4 human checkpoints**.
+Once `npx --yes @sealit/cli init` has been run once, **you never need to memorize or type Sealit CLI commands**. You prompt your coding agent using 6 slash skills, your agent executes the proof kernel deterministically under the hood, and it pauses strictly at **4 human checkpoints**.
 
 ## The 4 Human Checkpoints
 
@@ -109,10 +109,10 @@ Use `/sealit` as a direct natural-language or 1:1 router for status, health, CI 
 ```text
 /sealit status
 /sealit doctor
-/sealit doctor --fix
+/sealit upgrade
+/sealit fork-pr 42
 /sealit ci-workflow --provider gitlab
-/sealit audit reindex --base develop --write
-/sealit audit checkpoint --keep 50 --write
+/sealit audit migrate --write
 ```
 
 ---

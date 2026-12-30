@@ -10,10 +10,10 @@ Sealit is designed to be **driven entirely via prompts inside your coding agent*
 ## Setup by Coding Agent
 
 <Tabs>
-  <TabItem label="Claude Code">
+<TabItem label="Claude Code">
 
 ```bash
-npx --yes @sealit/cli init --agents claude --sshsig
+npx --yes @sealit/cli init --agents claude
 ```
 
 - **Skills installed**: `.claude/skills/sealit*` (invoked via `/sealit-flow`, `/sealit-spec`, `/sealit-adr`, `/sealit-tdd`, `/sealit-gate`, `/sealit`).
@@ -21,48 +21,48 @@ npx --yes @sealit/cli init --agents claude --sshsig
 - **Guardrails**: `.claude/settings.json` adds read/edit deny rules for `.env` and `.agent/.receipt-key` plus a narrow allowlist that never prefix-matches `adr decide --status approve`, `receipt`, or `exemption add`.
 - **2-Axis Cold Review**: `/sealit-gate` automatically dispatches two read-only subagents (`Spec Fidelity` + `Architecture & Security`) via Claude Code's `Task` tool.
 
-  </TabItem>
-  <TabItem label="Antigravity">
+</TabItem>
+<TabItem label="Antigravity">
 
 ```bash
-npx --yes @sealit/cli init --agents antigravity --sshsig
+npx --yes @sealit/cli init --agents antigravity
 ```
 
 - **Skills installed**: `.agent/skills/sealit*` (canonical source read natively by Antigravity).
 - **Rules**: Marked `SEALIT-RULES` block in `AGENTS.md`.
 - **2-Axis Cold Review**: `/sealit-gate` invokes two fresh-context read-only `research` subagents in parallel so neither reviewer inherits implementation bias.
 
-  </TabItem>
-  <TabItem label="Cursor">
+</TabItem>
+<TabItem label="Cursor">
 
 ```bash
-npx --yes @sealit/cli init --agents cursor --sshsig
+npx --yes @sealit/cli init --agents cursor
 ```
 
 - **Skills installed**: `.cursor/skills/sealit*`.
 - **Rules**: Single `.cursor/rules/sealit.mdc` (`alwaysApply: true`), automatically upgrading any legacy `agentic-sdlc.mdc`.
 
-  </TabItem>
-  <TabItem label="Codex">
+</TabItem>
+<TabItem label="Codex">
 
 ```bash
-npx --yes @sealit/cli init --agents codex --sshsig
+npx --yes @sealit/cli init --agents codex
 ```
 
 - **Skills installed**: `.codex/skills/sealit*` (including `agents/openai.yaml` metadata).
 - **Rules**: Marked `SEALIT-RULES` block in `AGENTS.md`.
 
-  </TabItem>
-  <TabItem label="GitHub Copilot">
+</TabItem>
+<TabItem label="GitHub Copilot">
 
 ```bash
-npx --yes @sealit/cli init --agents copilot --sshsig
+npx --yes @sealit/cli init --agents copilot
 ```
 
 - **Skills installed**: `.github/skills/sealit*`.
 - **Rules**: Marked `SEALIT-RULES` block in `.github/copilot-instructions.md`.
 
-  </TabItem>
+</TabItem>
 </Tabs>
 
 You can also install globally into your home directory (`~/.sealit`) so your agent has Sealit skills available across repos:

@@ -1,26 +1,26 @@
 ---
 title: Receipt & Ledger Format
-description: Exact JSONL hash-chain structure, Stage 7 receipt payload fields, EPOCH_CHECKPOINT schema, and multi-topology verification rules.
+description: Per-record docs/audit/records/ schema, v0.2.0 Stage 7 receipt fields (baseSha + treeDelta), signed ADR frontmatter, and legacy JSONL hash chain.
 ---
 
-Sealit stores all governance and merge proofs in `docs/AUDIT_CHAIN.jsonl` — one canonical JSON object per line, linked by SHA-256 hashes from `GENESIS_HASH` (`64` zeros).
+Sealit `v0.2.0+` writes governance and merge proofs as conflict-free standalone JSON files under **`docs/audit/records/YYYY/MM/<ts>-<id>.json`** (while continuing to verify legacy `docs/AUDIT_CHAIN.jsonl` hash chains and frozen `EPOCH_CHECKPOINT` archives).
 
-## Outer Hash-Chain Envelope
+## Standalone Per-Record Envelope (`docs/audit/records/YYYY/MM/*.json`)
 
-Every line in `docs/AUDIT_CHAIN.jsonl` has this exact structure:
+Every per-record file has a checked `version` (`"0.2.0"`) and self-verifying `recordHash`:
 
 ```json
 {
-  "index": 142,
-  "timestamp": "2026-12-14T01:42:43.252Z",
+  "version": "0.2.0",
+  "id": "20261229T021455Z-stage-7-gate-receipt-signed-44b90e12",
+  "timestamp": "2026-12-29T02:14:55.104Z",
   "event": "STAGE_7_GATE_RECEIPT_SIGNED",
   "metadata": { "...": "..." },
-  "previousHash": "a1b2c3...64-hex-chars...",
-  "currentHash": "d4e5f6...64-hex-chars..."
+  "recordHash": "d4e5f6...64-hex-chars..."
 }
 ```
 
-`currentHash` is `SHA-256(JSON.stringify({ index, timestamp, event, metadata, previousHash }))`. Any deletion, reordering, or byte modification breaks `sealit verify --chain-only` immediately.
+`recordHash` is `SHA-256(stableJson({ version, id, timestamp, event, metadata }))`. Modifying, deleting, symlinking, or placing unexpected files inside `docs/audit/records/` fails `sealit verify` and `sealit drift` closed.
 
 ## Stage 7 Gate Receipt Payload (`metadata`)
 
@@ -28,13 +28,15 @@ When `event` is `"STAGE_7_GATE_RECEIPT_SIGNED"`, `metadata` contains the signed 
 
 | Field | Type | Description |
 | :--- | :--- | :--- |
-| `receiptId` | `string` | Deterministic ID (`GATE-RECEIPT-#<issue>-<head8>`) |
-| `version` | `string` | Receipt schema version (`"0.1.0"`) |
-| `issueId` | `string \| number` | Issue or local ticket ID (`L-25` or `180`) |
+| `receiptId` | `string` | Deterministic ID (`GATE-RECEIPT-<issue>-<head8>`) |
+| `version` | `string` | Checked receipt schema version (`"0.2.0"`, backward-compatible with `"0.1.0"`) |
+| `issueId` | `string \| number` | Issue or local ticket ID (`L-31` or `180`) |
 | `branch` | `string` | Source branch bound to this receipt |
 | `baseBranch` | `string \| null` | Target base branch measured against |
+| `baseSha` | `string \| null` | Exact 40-char merge-base commit SHA on `baseBranch` at gate measurement time |
 | `headSha` | `string` | 40-char Git commit SHA verified by `sealit gate` |
-| `treeSha` | `string` | Content tree hash (excluding `docs/AUDIT_CHAIN.jsonl`) enabling squash-merge verification |
+| `treeSha` | `string` | Content tree hash (excluding audit artifacts) |
+| `treeDelta` | `Record<string, string \| null>` | Non-audit blob mode+OID delta from `baseSha -> headSha` (`null` for deletions), enabling stale-branch squash verification even after PR branch deletion |
 | `mode` | `"code" \| "docs-only"` | Verification path taken by `sealit gate` |
 | `specHash` | `string \| null` | SHA-256 digest of `PRODUCT.md` + `docs/specs/*` at verification time |
 | `adrHashes` | `string \| null` | SHA-256 digest of accepted ADRs in `docs/adr/` |
@@ -47,21 +49,40 @@ When `event` is `"STAGE_7_GATE_RECEIPT_SIGNED"`, `metadata` contains the signed 
 | `issuedAt` | `string` | ISO-8601 UTC timestamp |
 | `signature` | `object` | `{ alg: "SSHSIG", principal, namespace: "sealit-receipt", value }` or `{ alg: "HMAC-SHA256", keyId, value }` |
 
-## `EPOCH_CHECKPOINT` Record (`index: 0`)
+## Cryptographically Signed ADR Frontmatter (`docs/adr/ADR-*.md`)
 
-Created by `sealit audit checkpoint --keep <n> --write`:
+`sealit adr decide --id <ADR> --status approve` signs the canonical ADR header (`id`, `title`, `scope`, `status`, `ticket`, `supersedes`, `files`, `decidedBy`, `decidedAt`, `decisionReason`) plus a SHA-256 digest of the Markdown body under the domain-separated **`sealit-adr`** namespace (or `HMAC-SHA256`):
+
+```yaml
+status: accepted
+decidedBy: "@alice"
+decidedAt: 2026-12-29T02:01:06.341Z
+decisionReason: "Approved Redis rate-limit store"
+decisionAlg: SSHSIG
+decisionPrincipal: "@alice"
+decisionKeyId: "e5d5d6bb23fb7629"
+decisionSig: "LS0tLS1CRUdJTiBTU0ggU0lHTkFUVVJFLS0tLS0K..."
+```
+
+Editing `status: accepted`, `files:`, `scope:`, or the ADR body by hand invalidates `decisionSig` and fails `sealit drift` and pre-install CI receipt verification.
+
+## Legacy JSONL Hash Chain & `EPOCH_CHECKPOINT` (`docs/AUDIT_CHAIN.jsonl`)
+
+Repositories initialized before `v0.2.0` (or migrated via `sealit audit migrate --write`) store hash-linked JSONL lines in `docs/AUDIT_CHAIN.jsonl`, with optional `EPOCH_CHECKPOINT` genesis records (`frozen: true` after migration to `docs/audit/records/`):
 
 ```json
 {
+  "version": "0.2.0",
   "index": 0,
-  "timestamp": "2026-12-14T02:00:00.000Z",
+  "timestamp": "2026-12-29T02:00:00.000Z",
   "event": "EPOCH_CHECKPOINT",
   "metadata": {
-    "archivedFile": "docs/audit-archive/AUDIT_CHAIN-20261214-020000-a1b2c3d4.jsonl",
+    "archivedFile": "docs/audit-archive/AUDIT_CHAIN-20261229-020000-a1b2c3d4.jsonl",
     "archivedRecordsCount": 93,
     "archivedGateReceiptsCount": 48,
     "archivedRootHash": "a1b2c3d4...",
-    "archivedChainSha256": "9f8e7d6c..."
+    "archivedChainSha256": "9f8e7d6c...",
+    "frozen": true
   },
   "previousHash": "0000000000000000000000000000000000000000000000000000000000000000",
   "currentHash": "778899aa..."
@@ -71,6 +92,6 @@ Created by `sealit audit checkpoint --keep <n> --write`:
 ## Multi-Topology Verification
 
 `sealit verify` verifies receipts cleanly across all Git merge strategies:
-- **Exact `HEAD` or post-receipt audit-only commits**: Matches `headSha` directly when only `docs/AUDIT_CHAIN.jsonl` was committed after sealing.
-- **Squash merges**: Recomputes `computeContentTreeSha` (excluding `docs/AUDIT_CHAIN.jsonl`) and matches `treeSha` while enforcing replay defense.
-- **2-parent `--no-ff` merges**: Verifies the merge commit's second parent carries the sealed receipt AND performs a clean 3-way tree check (`git merge-tree`) to reject "evil merges" that smuggle unreviewed changes into the merge commit itself.
+- **Exact `HEAD` or post-receipt audit-only commits**: Matches `headSha` directly when only audit record artifacts were committed after sealing.
+- **Same-base & Stale-branch Squash merges (`1`-parent)**: Reconstructs the sealed tree from `receipt.baseSha` + `receipt.treeDelta` (verifying its hash equals `receipt.treeSha`) and validates a clean 3-way blob merge `(baseSha, squashParent, reconstructedSealedTree) == squashCommit`, working even after `develop` advances and the PR branch is deleted while blocking concurrent base-file drop attacks.
+- **2-parent `--no-ff` merges**: Verifies the merge commit's second parent carries the sealed receipt AND performs a clean 3-way tree check to reject "evil merges" that smuggle unreviewed changes into the merge commit itself.

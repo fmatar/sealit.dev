@@ -1,79 +1,75 @@
 ---
 title: Scaling the Audit Ledger
-description: Handle parallel PRs conflict-free with the 3-way Git merge driver, audit reindex, and tamper-proof EPOCH_CHECKPOINT archiving.
+description: Eliminate parallel PR merge conflicts with per-record docs/audit/records/ storage, audit migrate, stale-branch squash verification, and EPOCH_CHECKPOINT archiving.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Every signed Stage 7 receipt and accepted ADR is appended to `docs/AUDIT_CHAIN.jsonl` as a SHA-256 hash-linked JSONL record. As your team scales to concurrent PRs and thousands of merges, Sealit keeps the ledger conflict-free and compact without weakening cryptographic continuity.
+Sealit `v0.2.0` stores every signed Stage 7 receipt and ADR decision as an immutable, standalone JSON file under **`docs/audit/records/YYYY/MM/<ts>-<id>.json`** — eliminating concurrent PR merge conflicts across parallel branches and linked git worktrees out of the box.
 
-## 1. Concurrent PRs: 3-Way Git Merge Driver
+## 1. Zero-Conflict Parallel PRs (Default in `v0.2.0+`)
 
-When two parallel PRs both append a receipt to `docs/AUDIT_CHAIN.jsonl`, standard Git line merges conflict because both records share the same `previousHash`.
-
-Register Sealit's deterministic 3-way merge driver once so Git resolves concurrent ledger merges automatically while preserving every receipt signature:
+Every newly initialized repository writes audit events to individual timestamp-and-entropy-keyed files:
 
 ```text
-# .gitattributes
-docs/AUDIT_CHAIN.jsonl merge=sealit-audit
+docs/audit/records/
+  2026/
+    12/
+      20261229T020106Z-adr-approved-8f1c3a21.json
+      20261229T021455Z-stage-7-gate-receipt-signed-44b90e12.json
 ```
 
-```bash
-git config merge.sealit-audit.name "Sealit hash-chain audit ledger merge driver"
-git config merge.sealit-audit.driver "node .agent/scripts/sealit-engine.mjs audit merge-driver %O %A %B"
-```
+- **Zero merge conflicts**: 5+ parallel branches or agent worktrees can seal receipts and ADRs simultaneously and merge on GitHub/GitLab via **Merge (`--no-ff`)** or **Squash (`--squash`)** in any order without `"Update branch"` churn, re-gating, or local Git merge drivers.
+- **Stale-branch Squash support**: `v0.2.0` receipts embed `baseSha` and non-audit `treeDelta`, allowing CI and post-merge verifiers to reconstruct and 3-way verify stale-branch squash merges even after `develop` advances and GitHub deletes the PR branch.
+- **Tamper-evident continuity**: `verifyGateReceipt` and `checkSpecDrift` verify every record's `recordHash` (`SHA-256`) and reject any PR that deletes, renames, symlinks, or modifies historical record files from the base branch.
 
-## 2. Rebasing a Branch onto an Updated Base (`audit reindex`)
+## 2. Migrating Legacy `docs/AUDIT_CHAIN.jsonl` Repositories (`audit migrate`)
 
-If `develop` advanced after you sealed a branch, re-link your branch-local audit records cleanly onto the updated base chain:
+If your repository initialized on `v0.1.x` with a single-file `docs/AUDIT_CHAIN.jsonl` ledger, migrate once (after your `v0.2.0` engine upgrade is on `develop`) to freeze the legacy JSONL chain and switch all future writes to `docs/audit/records/`:
 
 <Tabs>
   <TabItem label="In Your Agent">
 
 ```text
-/sealit audit reindex --base develop --write
+/sealit audit migrate --write
 ```
 
   </TabItem>
   <TabItem label="Under the Hood (CLI)">
 
 ```bash
-# Dry-run preview
-npx @sealit/cli audit reindex --base develop
+# Dry-run migration preview
+npx @sealit/cli audit migrate
 
-# Apply re-linked chain
-npx @sealit/cli audit reindex --base develop --write
+# Archive & freeze docs/AUDIT_CHAIN.jsonl (frozen: true) and enable docs/audit/records/
+npx @sealit/cli audit migrate --write
 ```
 
   </TabItem>
 </Tabs>
 
-## 3. Archiving Long Ledgers (`audit checkpoint`)
+Once migrated, `docs/AUDIT_CHAIN.jsonl` holds a single frozen `EPOCH_CHECKPOINT` record (`frozen: true`) pointing to `docs/audit-archive/*.jsonl`, preserving 100% of historical receipt replay defense while new PRs write conflict-free files under `docs/audit/records/YYYY/MM/`.
 
-After hundreds or thousands of PRs, archive older records into `docs/audit-archive/*.jsonl` linked via a tamper-proof `EPOCH_CHECKPOINT` genesis record:
+## 3. Legacy `docs/AUDIT_CHAIN.jsonl` Tooling (`reindex`, `merge-driver`, `checkpoint`)
 
-<Tabs>
-  <TabItem label="In Your Agent">
+For repositories that intentionally remain on the legacy single-file `docs/AUDIT_CHAIN.jsonl` ledger:
 
-```text
-/sealit audit checkpoint --keep 50 --write
-```
+- **Re-link branch records onto an advanced base**:
+  ```bash
+  npx @sealit/cli audit reindex --base develop --write
+  ```
+- **Optional local 3-way Git merge driver**:
+  ```bash
+  git config merge.sealit-audit.name "Sealit hash-chain audit ledger merge driver"
+  git config merge.sealit-audit.driver "node .agent/scripts/sealit-engine.mjs audit merge-driver %O %A %B"
+  echo "docs/AUDIT_CHAIN.jsonl merge=sealit-audit" >> .gitattributes
+  ```
+- **Compact long JSONL chains into `docs/audit-archive/*.jsonl`**:
+  ```bash
+  npx @sealit/cli audit checkpoint --keep 50 --write
+  ```
 
-  </TabItem>
-  <TabItem label="Under the Hood (CLI)">
-
-```bash
-# Dry-run preview (archives everything except the latest 50 records)
-npx @sealit/cli audit checkpoint --keep 50
-
-# Write archive and compact docs/AUDIT_CHAIN.jsonl
-npx @sealit/cli audit checkpoint --keep 50 --write
-```
-
-  </TabItem>
-</Tabs>
-
-### Cryptographic Guarantees Across Checkpoints
-1. **Strict Git-object verification**: Record `0` (`EPOCH_CHECKPOINT`) records `archivedFile` (strictly under `docs/audit-archive/*.jsonl`), `archivedRecordsCount`, `archivedGateReceiptsCount`, `archivedRootHash`, and `archivedChainSha256`. Verifiers read archives directly from the **Git commit object** — never falling back to untracked disk files.
+### Cryptographic Guarantees Across Checkpoints & Migrations
+1. **Strict Git-object verification**: `EPOCH_CHECKPOINT` records `archivedFile` (strictly under `docs/audit-archive/*.jsonl`), `archivedRecordsCount`, `archivedGateReceiptsCount`, `archivedRootHash`, and `archivedChainSha256`. Verifiers read archives directly from the **Git commit object** — never falling back to untracked disk files.
 2. **Archived receipt replay defense**: `verifyGateReceipt` recursively walks verified `EPOCH_CHECKPOINT` archive hops (depth-bounded, cycle-safe, fail-closed) so archived receipts can never be replayed on new branches.
-3. **No `--keep 0` bootstrap bypass**: Even when checkpointed with `--keep 0`, Sealit recognizes `EPOCH_CHECKPOINT` at record `0` and refuses PR-injected `.agent/allowed_signers` bootstrap.
+3. **No `--keep 0` bootstrap bypass**: Even when checkpointed or frozen with `0` active JSONL lines, Sealit recognizes `EPOCH_CHECKPOINT` and refuses PR-injected `.agent/allowed_signers` bootstrap.

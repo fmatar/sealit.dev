@@ -1,6 +1,7 @@
 ---
 const rawReceiptJson = JSON.stringify(
   {
+    version: '0.2.0',
     event: 'STAGE_7_GATE_RECEIPT_SIGNED',
     headSha: '90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4',
     treeSha: '7215aa31de8d622b7d70217bca80d19d5befd078',
@@ -70,8 +71,9 @@ const rawReceiptJson = JSON.stringify(
     </div>
 
     <div class="receipt-panel" role="tabpanel" data-panel="receipt" hidden>
-      <pre class="receipt-code"><code><span class="c">// Appended to docs/AUDIT_CHAIN.jsonl after you approve</span>
+      <pre class="receipt-code"><code><span class="c">// Written to docs/audit/records/YYYY/MM/&lt;id&gt;.json</span>
 &#123;
+  <span class="k">"version"</span>: <span class="s">"0.2.0"</span>,
   <span class="k">"event"</span>: <span class="s">"STAGE_7_GATE_RECEIPT_SIGNED"</span>,
   <span class="k">"headSha"</span>: <span class="s">"90514cc309f3a1e9baa3ed6ec4713cb8b45cabe4"</span>,
   <span class="k">"treeSha"</span>: <span class="s">"7215aa31de8d622b7d70217bca80d19d5befd078"</span>,
@@ -81,7 +83,7 @@ const rawReceiptJson = JSON.stringify(
   <span class="k">"signature"</span>: &#123; <span class="k">"alg"</span>: <span class="v">"SSHSIG"</span>, <span class="k">"namespace"</span>: <span class="s">"sealit-receipt"</span> &#125;
 &#125;</code></pre>
       <p class="receipt-caption">
-        Binds <code>HEAD</code>, content <code>treeSha</code>, spec/ADR hashes, and measured proof with your SSH key — surviving Squash, <code>--no-ff</code>, and fast-forward merges.
+        Conflict-free per-record receipt binding <code>HEAD</code>, <code>treeSha</code>, and <code>treeDelta</code> — surviving stale-branch Squash, <code>--no-ff</code>, and parallel PR merges with zero conflicts.
       </p>
     </div>
 

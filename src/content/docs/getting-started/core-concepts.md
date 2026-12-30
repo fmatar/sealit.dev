@@ -24,7 +24,7 @@ Mutations to governance-sensitive paths trigger `sealit drift`:
 - Dependency manifests (`package.json`, `Cargo.toml`, `go.mod`, `pyproject.toml`, etc.)
 - Schemas and OpenAPI contracts (`*.schema.json`, `openapi.yaml`)
 
-Drifted branches fail `sealit gate` until a human creates and approves an ADR (`sealit adr create` → `sealit adr decide --status approve`).
+Drifted branches fail `sealit gate` until a human creates and cryptographically signs an ADR (`sealit adr create` → `sealit adr decide --status approve`, signed via OpenSSH `sealit-adr` namespace or `HMAC-SHA256` so an agent cannot forge approval by editing `status: accepted` in Markdown). ADR IDs use collision-free `ADR-YYYYMMDD-<hex6>` identifiers so parallel branches never collide.
 
 ### Invariant 4 — Shell-Free Execution
 Every command configured in `.agent/sealit-config.json` is parsed into an argument vector and executed via `child_process.execFileSync` with `shell: false`. Shell metacharacters (`;`, `&&`, `|`, `` ` ``, `$()`) are rejected at config validation time.
@@ -34,5 +34,5 @@ Every command configured in `.agent/sealit-config.json` is parsed into an argume
 1. **Isolate** (`sealit begin --checkout` or `--worktree <dir>`) — Opens a tracked session on a fresh branch.
 2. **Align** (`sealit drift` / `sealit adr`) — Ensures spec, dependency, contract, and ring changes are backed by an accepted ADR.
 3. **Measure** (`sealit gate`) — Evaluates diff coverage, diff mutation, lint, build, rings, and secrets on changed hunks.
-4. **Review & Seal** (`sealit review plan` → `sealit review record --verdict approve --commit`) — Audits Spec Fidelity and Architecture/Security, then appends a signed `SSHSIG` or `HMAC-SHA256` receipt to `docs/AUDIT_CHAIN.jsonl`.
+4. **Review & Seal** (`sealit review plan` → `sealit review record --verdict approve --commit`) — Audits Spec Fidelity and Architecture/Security, then writes a signed `SSHSIG` or `HMAC-SHA256` receipt into `docs/audit/records/YYYY/MM/<id>.json` (or legacy `docs/AUDIT_CHAIN.jsonl`).
 5. **Verify in CI** (`sealit guard verify`) — Extracts `.agent/scripts` and `.agent/allowed_signers` from `origin/<base>` and validates the receipt **before** installing dependencies or executing PR code.

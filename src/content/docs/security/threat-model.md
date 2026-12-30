@@ -17,12 +17,16 @@ Sealit is engineered around a strict, explicit threat model: **assume PR diffs, 
   - In **hardened `SSHSIG` mode**, CI needs **zero signing secrets** — only the public `.agent/allowed_signers` file committed on the base branch.
   - In **standard `HMAC-SHA256` mode**, `SEALIT_RECEIPT_KEY` is passed *only* to the pre-install verification step and explicitly scrubbed (`unset` + non-secret dummy override) before dependency installation or test execution.
 
-### 3. Receipt Replay, Evil Merges & Cross-Branch Spoofing
-- **Attack**: Replaying an old valid receipt onto a new branch, smuggling unreviewed files into a 2-parent merge commit, issuing a `docs-only` receipt against a fake `--base` branch, or replaying a receipt archived behind an `EPOCH_CHECKPOINT`.
+### 3. Receipt Replay, Stale-Branch Squash Attacks & Evil Merges
+- **Attack**: Replaying an old valid receipt onto a new branch, dropping concurrent base-branch commits during a single-parent squash merge, smuggling unreviewed files into a 2-parent merge commit, deleting or rewriting historical `docs/audit/records/**` files, or replaying an archived receipt.
 - **Defense**:
-  - Receipts bind `headSha`, `treeSha`, `branch`, `baseBranch`, `specHash`, `adrHashes`, and measured scores.
-  - `verifyGateReceipt` checks for receipt signature replays across both the active ledger and recursively across all verified `EPOCH_CHECKPOINT` archive hops.
-  - 2-parent merges are checked with a clean 3-way merge tree comparison to reject evil merges.
+  - Receipts bind `headSha`, `baseSha`, `treeSha`, `treeDelta`, `branch`, `baseBranch`, `specHash`, `adrHashes`, and measured scores.
+  - Single-parent squash verification reconstructs the exact sealed tree (`baseSha` + `treeDelta` == `treeSha`) and verifies a clean 3-way blob merge against the squash parent, rejecting any squash commit that drops concurrent base-branch files.
+  - Both 2-parent merges and per-record audit directories enforce append-only historical record preservation and recursive `EPOCH_CHECKPOINT` replay defense.
+
+### 3b. Unapproved ADR Forgery by Local Agents
+- **Attack**: An AI coding agent edits `status: accepted` directly in `docs/adr/ADR-*.md` (or mutates `files:` / body prose after approval) to bypass `INV-03` spec, dependency, workflow, or ring drift.
+- **Defense**: `sealit adr decide --status approve` signs the canonical ADR frontmatter + body SHA-256 under the domain-separated `sealit-adr` OpenSSH namespace (or `HMAC-SHA256`), verified against the protected base branch's `.agent/allowed_signers` in `sealit drift`, `sealit gate`, and pre-install CI `guard verify`.
 
 ### 4. HMAC Downgrade & PR-Injected Signer Keys
 - **Attack**: A PR removes `.agent/allowed_signers` to downgrade verification to HMAC, or injects its own SSH public key into `.agent/allowed_signers`.
@@ -40,5 +44,6 @@ Sealit is engineered around a strict, explicit threat model: **assume PR diffs, 
 
 ## Honest Scope Boundaries
 
-- **Standard `HMAC-SHA256` mode**: Because `.agent/.receipt-key` lives on the developer workstation, HMAC mode protects against accidental agent shortcuts, stale claims, and CI tampering — **not** a malicious local process intentionally reading `.agent/.receipt-key`. Use **`SSHSIG` mode** with a TouchID / FIDO2-SK / passphrase-protected SSH key for untrusted-agent threat models.
-- **Zero runtime dependencies**: Minimizes supply-chain surface area; all 16 runtime scripts live directly under `.agent/scripts/` (`<= 850` LOC each) for full line-by-line auditability.
+- **Hardware-backed `SSHSIG` vs. unencrypted software SSH keys**: An AI agent running in your local shell can invoke an unencrypted software SSH key without human interaction. For untrusted-agent threat models, pair `SSHSIG` mode with a hardware-backed FIDO2 key (`sk-ssh-ed25519@openssh.com` / `sk-ecdsa-*`), TouchID / Secretive, or `ssh-add -c` (`sealit doctor` emits an explicit advisory when only software keys are present in `.agent/allowed_signers`).
+- **Fallback `HMAC-SHA256` mode (`--hmac`)**: Because `.agent/.receipt-key` lives on the developer workstation, `--hmac` mode protects against accidental agent shortcuts, stale claims, and CI tampering — **not** a malicious local process reading `.agent/.receipt-key`.
+- **Zero runtime dependencies & SHA-pinned CI**: Minimizes supply-chain surface area; all 19 runtime scripts live directly under `.agent/scripts/` (`<= 850` LOC each), and all generated GitHub Actions steps pin 40-character commit SHAs.

@@ -48,22 +48,27 @@ npx @sealit/cli gate --no-cache
 
 ```json
 {
-  "version": 1,
-  "rings": [
-    { "name": "core", "rank": 0, "paths": ["src/core/**"] },
-    { "name": "domain", "rank": 1, "paths": ["src/domain/**"] },
-    { "name": "application", "rank": 2, "paths": ["src/app/**"] },
-    { "name": "adapters", "rank": 3, "paths": ["src/adapters/**", "src/cli/**"] }
+  "title": "my-service",
+  "src": "src",
+  "order": ["core", "domain", "application", "adapters"],
+  "levels": [
+    ["src/core/**"],
+    ["src/domain/**"],
+    ["src/app/**"],
+    ["src/adapters/**", "src/cli/**"]
   ],
-  "rules": {
-    "forbidOutwardDependencies": true,
-    "forbidCycles": true
-  }
+  "foreign": ["node:", "@types/"],
+  "omit": ["node_modules", "dist", "coverage"]
 }
 ```
 
-## Policy Governance & Opting Out
+## `tsconfig.json` & `jsconfig.json` Path Alias Resolution
 
-- Any change to `.archlens/policy.json` triggers `ARCHITECTURE_POLICY_DRIFT` and requires a human-approved ADR (`/sealit-adr`) so an agent can never weaken layer boundaries silently.
-- Ring checks are **completely optional**: `sealit init` only scaffolds `.archlens/policy.json` when ring directories exist, or you can disable it with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`.
-- Need AST-level ring governance beyond JS/TS or a live visual workbench? See [**github.com/fmatar/archlens**](https://github.com/fmatar/archlens).
+Modern TypeScript and Next.js/Vite projects frequently import across layers via path aliases (`@/adapters/http`, `@core/user`, or `baseUrl`-relative specifiers). Sealit's zero-dependency ring scanner automatically parses `tsconfig.json` / `jsconfig.json` (including JSONC comments, trailing commas, and `extends` inheritance chains matching TypeScript `tsc`'s wholesale child `paths` replacement) in both working-tree and Git commit-SHA modes — so outward layer inversions through `@/*` aliases are caught just like relative `../` imports.
+
+## Honest Non-JS Reporting & Policy Governance
+
+- **Non-JS/TS repositories**: On pure Python, Go, Rust, or Java repositories without JS/TS sources, Sealit reports `Concentric Clean Architecture skipped (no JS/TS sources)` rather than claiming 0 modules were verified.
+- **Zero-ceremony adoption**: `sealit init` only scaffolds `.archlens/policy.json` when ring directories (`domain`, `application`, `adapters`, etc.) exist, seeds and signs starter `ADR-001` automatically, and exempts empty starter policies on initial bootstrap.
+- **Drift governance**: Any subsequent edit to `.archlens/policy.json` triggers `ARCHITECTURE_POLICY_DRIFT` and requires a cryptographically signed `scope: architectural` ADR (`/sealit-adr`) so an agent can never weaken layer boundaries silently.
+- Need AST-level ring governance for Python, Go, Rust, or Java, or a live visual workbench? See [**github.com/fmatar/archlens**](https://github.com/fmatar/archlens).

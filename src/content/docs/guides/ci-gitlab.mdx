@@ -33,20 +33,28 @@ npx @sealit/cli ci-workflow --provider gitlab
 This generates a two-stage `.gitlab-ci.yml` (`verify` → `gate`) tailored to GitLab CI's security model:
 
 ### Stage 1: `sealit-verify` (Pre-Install)
-- Rejects fork merge requests (`CI_MERGE_REQUEST_SOURCE_PROJECT_ID != CI_PROJECT_ID`).
+- Rejects fork merge requests (`CI_MERGE_REQUEST_SOURCE_PROJECT_ID != CI_PROJECT_ID`) and prints the exact maintainer import command (`sealit fork-pr --provider gitlab <iid>`).
 - Fetches the target branch (`origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME`) and `develop` with `GIT_DEPTH: "0"` (failing closed on fetch errors).
 - Enforces `develop → main` flow whenever `origin/develop` exists.
 - Extracts `.agent/scripts` from `origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME` via `git archive` — never executing the MR's copy of the verifier.
-- Runs `guard verify --sha "$MR_SHA" --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"` **before** installing any package dependencies.
+- Runs `guard verify --sha "$MR_SHA" --branch "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME"` (verifying both the Stage 7 receipt and committed ADR decision signatures) **before** installing any package dependencies.
 
-### Stage 2: `sealit-gate` (Isolated Execution)
+### Stage 2: `sealit-gate` (Isolated Execution & Polyglot Toolchains)
 - **Script-level secret scrubbing**: Because GitLab Project/Group CI/CD variables override job-level `variables:`, the first lines of `script:` run:
   ```bash
   unset SEALIT_RECEIPT_KEY SDLC_RECEIPT_KEY
   export SEALIT_RECEIPT_KEY="ci-dummy" SDLC_RECEIPT_KEY="ci-dummy"
   ```
   Untrusted MR tests cannot read or exfiltrate your HMAC signing secret.
+- **Polyglot toolchain provisioning (strictly post-verify)**: Auto-detects lockfiles and configured module languages to install `pnpm` / `yarn` / `npm`, Python (`python3` + `py3-pip`), Go (`go mod download`), Rust (`rust`, `cargo`, `rust-clippy`, `cargo-llvm-cov`), and Java (`openjdk21-jdk`, `maven`) inside `sealit-gate` — never before `sealit-verify`.
 - Re-checks the fork MR guard and extracts the trusted engine from the target branch before running `config check`, `verify --chain-only`, `skill-audit`, and `gate --no-cache`.
+
+## Importing Fork Merge Requests (`sealit fork-pr --provider gitlab`)
+
+```bash
+# Fetches refs/merge-requests/17/head into governed branch fork/mr-17 and starts a session
+npx @sealit/cli fork-pr 17 --provider gitlab --branch fork/mr-17
+```
 
 ## Signing Mode on GitLab
 - **Recommended (`SSHSIG`)**: Commit `.agent/allowed_signers` on `develop`/`main`. Zero GitLab CI/CD secret variables needed.

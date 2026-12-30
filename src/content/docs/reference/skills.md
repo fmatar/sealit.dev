@@ -9,7 +9,7 @@ description: The 6 portable agent skills installed into Claude Code, Cursor, Cod
 
 | Skill | Purpose |
 | :--- | :--- |
-| `/sealit` | 1:1 router for /sealit CLI commands: init, doctor, config, hooks, protect, ci-workflow, skill-audit, begin, status, drift, adr, test, coverage, mutation, exemption, gate, review, pr-body, receipt, verify, audit, end. |
+| `/sealit` | 1:1 /sealit CLI router: init, upgrade, doctor, config, hooks, protect, ci-workflow, begin, fork-pr, status, drift, adr, test, coverage, mutation, gate, review, pr-body, receipt, verify, audit, end. |
 | `/sealit-spec` | Use when clarifying ambiguous requirements, sharpening domain vocabulary in GLOSSARY.md, or authoring PRODUCT.md and docs/specs/ contracts before coding. |
 | `/sealit-adr` | Use when changing PRODUCT.md, docs/specs/, .archlens/policy.json, dependencies, schemas, or API contracts, weighing hard-to-reverse trade-offs, or resolving sealit drift. |
 | `/sealit-tdd` | Use when implementing features, diagnosing bugs, writing tests, or verifying diff coverage and mutation kill thresholds against sealit-config.json. |
@@ -18,7 +18,7 @@ description: The 6 portable agent skills installed into Claude Code, Cursor, Cod
 
 ## `/sealit`
 
-1:1 router for /sealit CLI commands: init, doctor, config, hooks, protect, ci-workflow, skill-audit, begin, status, drift, adr, test, coverage, mutation, exemption, gate, review, pr-body, receipt, verify, audit, end.
+1:1 /sealit CLI router: init, upgrade, doctor, config, hooks, protect, ci-workflow, begin, fork-pr, status, drift, adr, test, coverage, mutation, gate, review, pr-body, receipt, verify, audit, end.
 
 <details>
 <summary>View full <code>.agent/skills/sealit/SKILL.md</code></summary>
@@ -36,18 +36,20 @@ Check whether `.agent/sealit-config.json` exists in the repository:
 
 | Chat Command | CLI Execution |
 | :--- | :--- |
-| `/sealit init [flags]` | `node .agent/scripts/sealit-engine.mjs init [--sshsig] [--ssh-key <pub>] [flags]` |
+| `/sealit init [flags]` | `node .agent/scripts/sealit-engine.mjs init [--sshsig] [--ssh-key <pub>] [--hmac] [flags]` |
+| `/sealit upgrade [flags]` | `node .agent/scripts/sealit-engine.mjs upgrade [--force] [--no-adr]` |
 | `/sealit doctor` | `node .agent/scripts/sealit-engine.mjs doctor` |
 | `/sealit doctor fix` | `node .agent/scripts/sealit-engine.mjs doctor --fix` |
 | `/sealit config check` | `node .agent/scripts/sealit-engine.mjs config check` |
 | `/sealit hooks install` | `node .agent/scripts/sealit-engine.mjs hooks install` |
-| `/sealit protect [branches...]` | `node .agent/scripts/sealit-engine.mjs protect [branches...] [--approvals <n>] [--no-admins]` |
+| `/sealit protect [branches...]` | `node .agent/scripts/sealit-engine.mjs protect [branches...] [--approvals <n>] [--strict] [--no-admins]` |
 | `/sealit ci-workflow [flags]` | `node .agent/scripts/sealit-engine.mjs ci-workflow [--provider github\|gitlab] [--force]` |
 | `/sealit skill-audit` | `node .agent/scripts/sealit-engine.mjs skill-audit` |
-| `/sealit begin <#id-or-title>` | `node .agent/scripts/sealit-engine.mjs begin --checkout` (`--issue <id>` or `--title "<desc>"`; supports `--base <branch>`, `--worktree <dir>`) |
+| `/sealit begin <#id-or-title>` | `node .agent/scripts/sealit-engine.mjs begin --checkout` (`--issue <id>` or `--title "<desc>"`; supports `--type <feat\|fix\|hotfix\|chore\|docs\|refactor>`, `--branch <name>`, `--base <branch>`, `--worktree <dir>`) |
+| `/sealit fork-pr <n> [flags]` | `node .agent/scripts/sealit-engine.mjs fork-pr <n> [--remote origin] [--branch <name>] [--provider github\|gitlab]` |
 | `/sealit status` | `node .agent/scripts/sealit-engine.mjs status` |
 | `/sealit drift` | `node .agent/scripts/sealit-engine.mjs drift` |
-| `/sealit adr <create\|list\|decide>` | `node .agent/scripts/sealit-engine.mjs adr <subcommand> [flags]` |
+| `/sealit adr <create\|list\|decide\|index>` | `node .agent/scripts/sealit-engine.mjs adr <subcommand> [flags]` |
 | `/sealit test` | `node .agent/scripts/sealit-engine.mjs test --affected-only` |
 | `/sealit coverage` | `node .agent/scripts/sealit-engine.mjs coverage` |
 | `/sealit mutation` | `node .agent/scripts/sealit-engine.mjs mutation` |
@@ -57,12 +59,12 @@ Check whether `.agent/sealit-config.json` exists in the repository:
 | `/sealit pr-body` | `node .agent/scripts/sealit-engine.mjs pr-body` |
 | `/sealit receipt` | `node .agent/scripts/sealit-engine.mjs receipt` |
 | `/sealit verify` | `node .agent/scripts/sealit-engine.mjs verify` |
-| `/sealit audit <verify\|reindex\|checkpoint>` | `node .agent/scripts/sealit-engine.mjs audit <verify\|reindex\|checkpoint\|merge-driver> [flags]` |
+| `/sealit audit <verify\|migrate\|reindex\|checkpoint\|merge-driver>` | `node .agent/scripts/sealit-engine.mjs audit <subcommand> [flags]` |
 | `/sealit end [id]` | `node .agent/scripts/sealit-engine.mjs end [--issue <id>]` |
 
 ## Receipt Signing Walkthrough (`init` / `doctor`)
-- **OpenSSH `SSHSIG` (recommended, zero shared CI secret)**: Commit team public keys in `.agent/allowed_signers` (`@handle ssh-ed25519 ...`) via an accepted architectural ADR, and sign locally with `SEALIT_SIGNING_KEY` or `git config gpg.format ssh && git config user.signingkey <path>`. CI verifies directly against `origin/<base>:.agent/allowed_signers`.
-- **`HMAC-SHA256` (default bootstrap)**: First-time local `sealit init` generates an untracked `0600` `.agent/.receipt-key`; upload it as CI secret `SEALIT_RECEIPT_KEY` (e.g., `tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY` on GitHub Actions, or masked variable `SEALIT_RECEIPT_KEY` on GitLab/Bitbucket). On an already-adopted repo where `doctor` reports `Receipt Key: none`, load the team's shared `SEALIT_RECEIPT_KEY` into `.agent/.receipt-key` or `.env` rather than overwriting the CI secret. Never print or log key material in chat.
+- **OpenSSH `SSHSIG` (default when an SSH key exists, zero shared CI secret)**: `sealit init` scaffolds `.agent/allowed_signers` from your SSH public key (preferring hardware `sk-*` keys) and signs locally via `SEALIT_SIGNING_KEY` or `git config gpg.format ssh && git config user.signingkey <path>`. CI verifies directly against `origin/<base>:.agent/allowed_signers`.
+- **`HMAC-SHA256` (`--hmac` fallback)**: When no SSH public key is present (or `--hmac` is passed), `sealit init` generates an untracked `0600` `.agent/.receipt-key`; upload it as CI secret `SEALIT_RECEIPT_KEY` (`tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY`). On an already-adopted repo where `doctor` reports `Receipt Key: none`, load the team's shared `SEALIT_RECEIPT_KEY` into `.agent/.receipt-key` or `.env` rather than overwriting the CI secret. Never print or log key material in chat.
 
 ## Confirm with user before
 - Running `doctor --fix` when only a read-only check was requested, `init --global`, `init --force`, `ci-workflow --force`, or `protect` (modifies remote GitHub branch protection).
@@ -103,7 +105,7 @@ Check for `.agent/sealit-config.json`:
 1. **Resolve Open Branches & Vocabulary**:
    Complete the discovery loop above and update `GLOSSARY.md` if domain terms were added or clarified.
 2. **Author or Update Alignment Artifacts**:
-   - Read `docs/templates/PRODUCT_TEMPLATE.md`, `docs/templates/PRD_TEMPLATE.md`, and `docs/templates/SRS_TEMPLATE.md` when bootstrapping.
+   - Read `docs/templates/PRODUCT_TEMPLATE.md`, `docs/templates/PRD_TEMPLATE.md`, and `docs/templates/SRS_TEMPLATE.md` when bootstrapping (if present in the repo; standalone skill-only installs omit them).
    - Write concrete, testable invariants in `PRODUCT.md` and capability contracts (`Inputs`, `Domain Rules`, `Public Seam & Test Strategy`, `Out of Scope`, `Outputs & Acceptance Criteria`) in `docs/specs/cap-XX-<slug>.md`.
 3. **Verify Spec Drift**:
    ```bash
@@ -115,7 +117,7 @@ Check for `.agent/sealit-config.json`:
 - Overwriting an existing `PRODUCT.md` or `docs/specs/cap-XX-*.md` contract.
 
 ## Done when
-Open design branches are resolved, `GLOSSARY.md` (when applicable), `PRODUCT.md`, and `docs/specs/cap-XX-*.md` capture the agreed contract and out-of-scope boundaries, and `node .agent/scripts/sealit-engine.mjs drift` exits `0`.
+Open design branches are resolved, `GLOSSARY.md` (when applicable), `PRODUCT.md`, and `docs/specs/cap-XX-*.md` capture the agreed contract and out-of-scope boundaries, and (when `.agent/sealit-config.json` is present) `node .agent/scripts/sealit-engine.mjs drift` exits `0`.
 
 </details>
 
@@ -143,9 +145,9 @@ Offer an ADR during design or refactoring only when **all three** hold:
 
 For `architectural` or `contract` decisions with competing shapes, **design it twice** first: sketch at least two distinct module interfaces/topologies and compare them on interface depth, layer locality, and reversal cost before drafting the ADR.
 
-## Dual ADR Format Support (`docs/adr/`)
-- `sealit-engine.mjs` governs both `docs/adr/ADR-NNN-slug.md` and MADR-style `docs/adr/NNNN-slug.md` without sequence collisions.
-- Lightweight `NNNN-slug.md` domain notes without frontmatter default to `informational`; running `adr decide --id NNNN --status approve` stamps governed frontmatter (`status: accepted`) so they satisfy `sealit drift` and enter receipt `adrHashes`.
+## Collision-Free IDs, Signed Decisions & Dual Format Support (`docs/adr/`)
+- `adr create` allocates collision-free `ADR-<yyyymmdd>-<hex6>` IDs by default (avoiding parallel-branch numbering conflicts and leaving `PRODUCT.md` untouched until `adr index --write` is requested) while continuing to read legacy `ADR-NNN-slug.md` and MADR `NNNN-slug.md` files.
+- `adr decide --status approve` cryptographically signs the decision (`decisionSig` via OpenSSH `SSHSIG` or `HMAC-SHA256`); hand-editing `status: accepted` without a valid signature fails `sealit drift` and `sealit gate`. Lightweight `NNNN-slug.md` notes without frontmatter default to `informational` until signed via `adr decide`.
 
 ## Steps
 
@@ -168,7 +170,7 @@ node .agent/scripts/sealit-engine.mjs adr create \
 node .agent/scripts/sealit-engine.mjs adr decide \
   --id ADR-00X \
   --status approve \
-  --by "@reviewer" \
+  --reviewer "@reviewer" \
   --reason "<rationale>"
 ```
 
@@ -176,7 +178,7 @@ node .agent/scripts/sealit-engine.mjs adr decide \
 - Running `adr decide --status approve` on any ADR (`pending_approval` and `proposed` ADRs require explicit human sign-off).
 
 ## Done when
-`node .agent/scripts/sealit-engine.mjs drift` exits `0` with `0` unapproved ADRs and `0` Concentric Ring violations.
+When `.agent/sealit-config.json` is present, `node .agent/scripts/sealit-engine.mjs drift` exits `0` with `0` unapproved ADRs and `0` Concentric Ring violations (standalone mode: the human has signed off on the MADR file).
 
 </details>
 
@@ -258,7 +260,7 @@ Run both reviewers in parallel with fresh contexts and **keep their findings sep
    node .agent/scripts/sealit-engine.mjs review plan --json
    ```
    - In `docs-only` mode: run `sealit gate --no-cache` and `sealit receipt --docs-only --commit`.
-   - In `code` mode: spawn two isolated read-only subagents (your harness's subagent tool, e.g. Claude Code's `Task`) in parallel for `reviewPlan.reviewers`, instructing each to return `verdict: approve | request-changes`, `blockers: []`, and `notes`.
+   - In `code` mode: spawn two isolated read-only subagents (your harness's subagent tool, e.g. Claude Code's `Task`) in parallel for `reviewPlan.reviewers`, instructing each to return `verdict: approve | request-changes`, `blockers: []`, and `notes`. If `reviewPlan.diffTruncated` is `true`, tell both subagents to inspect the omitted `modifiedFiles` directly via `git diff` before returning a verdict.
 
 2. **Remediate Blockers & Commit Refactors Before Gating**:
    Fix every blocker (and any worthwhile smell refactors) with failing-first tests and **commit to clean `HEAD`** before running the gate, because merge receipts bind exact `headSha` and `treeSha`.
@@ -277,7 +279,7 @@ Run both reviewers in parallel with fresh contexts and **keep their findings sep
      --arch-review "<arch_security_axis_notes>" \
      --commit
    ```
-   - If rebasing or back-merging causes a `docs/AUDIT_CHAIN.jsonl` conflict or chain mismatch, never hand-edit the JSONL; rebuild cleanly with `node .agent/scripts/sealit-engine.mjs audit reindex --base <branch> --write`.
+   - Repositories using per-record storage (`docs/audit/records/`) avoid concurrent PR audit conflicts; on legacy `docs/AUDIT_CHAIN.jsonl` repos, never hand-edit the JSONL (`audit reindex --base <branch> --write` only re-links local chain history before re-gating, while `audit migrate --write` transitions a migrated repo to `docs/audit/records/`).
 
 ## Confirm with user before
 - Dismissing any security, architectural, or spec-fidelity blocker, or recording an approving merge receipt when required by repo policy.
@@ -327,7 +329,7 @@ node .agent/scripts/sealit-engine.mjs gate --no-cache
 # (code mode: run sealit-gate review plan -> review record --verdict approve --commit)
 
 # 4. Open PR using the returned prBody -> after merge, close session
-# (If rebasing/back-merging causes a docs/AUDIT_CHAIN.jsonl conflict, run: audit reindex --base <branch> --write)
+# (Per-record docs/audit/records/ merges conflict-free; on legacy AUDIT_CHAIN.jsonl repos, audit migrate --write switches to per-record files—audit reindex alone does not avoid remote server merge conflicts)
 node .agent/scripts/sealit-engine.mjs end --issue <id>
 ```
 

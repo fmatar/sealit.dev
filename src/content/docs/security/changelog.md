@@ -10,6 +10,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+- **Conflict-Free Per-Record Audit Store & Migration (`ledger.mjs`, `receipt.mjs`, `ADR-037`)**: New repositories store audit events and Stage 7 merge receipts as immutable per-record files under `docs/audit/records/YYYY/MM/<ts>-<id>.json` (`version: "0.2.0"`), eliminating concurrent PR merge conflicts across parallel branches and worktrees; added `sealit audit migrate [--write] [--force]` to archive and freeze legacy `docs/AUDIT_CHAIN.jsonl` ledgers via `EPOCH_CHECKPOINT` (`frozen: true`).
+- **Stale-Branch Squash Verification Without PR Branch Refs (`receipt.mjs`, `git.mjs`)**: `v0.2.0` receipts embed `baseSha` and non-audit `treeDelta` so `verifyGateReceipt` reconstructs and 3-way verifies single-parent squash merges against advanced `develop`/`main` even after the source PR branch is deleted and garbage-collected, while blocking concurrent base-file drop attacks.
+- **Cryptographically Signed ADR Approvals (`signing.mjs`, `drift.mjs`, `receipt.mjs`)**: `sealit adr decide` signs ADR frontmatter + body with domain-separated OpenSSH `SSHSIG` (`namespace: "sealit-adr"`) or `HMAC-SHA256` (`decisionAlg`, `decisionPrincipal`, `decisionKeyId`, `decisionSig`), preventing unapproved `status: accepted` edits and verifying committed ADR signatures during pre-install CI verification.
+- **Collision-Free ADR IDs & On-Demand Index (`drift.mjs`)**: `sealit adr create` allocates timestamp+entropy `ADR-YYYYMMDD-<hex6>` IDs without rewriting `PRODUCT.md` automatically (`sealit adr index [--write]` syncs the index on demand) and detects base-branch ADR ID collisions before merge.
+- **Fork PR Maintainer Import & Consumer Upgrade Flows (`adopt.mjs`, `install.mjs`)**: Added `sealit fork-pr <number>` (`--provider github|gitlab`) to fetch external fork PRs/MRs into governed same-repo branches and sessions, `sealit upgrade` to refresh vendored `.agent/scripts`, skills, hooks, and CI workflows while preserving `sealit-config.json` and pre-filling a pending architectural ADR, and automatic signed `ADR-001` seeding during `sealit init`.
+- **`tsconfig`/`jsconfig` Path Alias Ring Resolution (`arch.mjs`)**: `checkArchRings` resolves `compilerOptions.paths` and `baseUrl` across JSONC comments, trailing commas, and `extends` inheritance chains (matching `tsc` wholesale child `paths` replacement), reports `skipped (no JS/TS sources)` on non-JS/TS repositories, and exempts empty starter `.archlens/policy.json` scaffolds on initial bootstrap.
+
+### Changed
+- **SSHSIG-by-Default Init, `strict: false` Branch Protection & 40-SHA CI Pinning (`install.mjs`, `guard.mjs`, `workflow.mjs`)**: `sealit init` now defaults to OpenSSH `SSHSIG` whenever a local SSH key exists (`--hmac` opts into symmetric fallback) with hardware `sk-*` / `ssh-add -c` `doctor` advisories; `sealit protect` defaults `required_status_checks.strict` to `false` (`--strict` opts into `true`); all generated and repository GitHub Actions `uses:` steps are pinned to 40-char commit SHAs (with `workflowNeedsUpgrade` detection across all Sealit-managed steps) and `buildGitLabCIWorkflow` provisions polyglot Python/Go/Rust (`rust-clippy`, `cargo-llvm-cov`)/Java toolchains inside `sealit-gate`.
+- **19-Module Concentric Kernel & Checked Schema Versions (`signing.mjs`, `adopt.mjs`, `cli-format.mjs`, `config.mjs`, `ledger.mjs`, `receipt.mjs`)**: Extracted Ring 1 `signing.mjs`, Ring 2 `adopt.mjs`, and Ring 3 `cli-format.mjs` (keeping all 19 runtime files `<= 850` LOC with 0 ring or cycle violations), enforced checked `0.1.0`/`0.2.0` format versions, and added stack-aware `.gitignore` provisioning (`__pycache__/`, `.pytest_cache/`, `.coverage`, `node_modules/`, `target/`, `.gradle/`, `build/`) so polyglot `gate` runs leave working trees clean for `review record --commit`.
+
+## [0.1.1] - 2026-12-23
+
+### Fixed
+- **Stryker 9.6.1 `ignoreStatic` Compatibility (`parsers.mjs`)**: Dropped the `mut.static !== false` filter so real Stryker 9.6.1 `Static mutant (and "ignoreStatic" was enabled)` entries (which emit `static: false`) are recognized properly without false gate failures while preserving `allowStaticIgnored` and disable-directive enforcement.
+- **Audit Ledger Lock Safety & Chained Checkpoints (`ledger.mjs`)**: Moved `verifyAuditChain` and archive slicing inside `.audit-chain.lock` in `checkpointAuditChain({ write: true })` to prevent lost concurrent appends; extended `verifyCheckpointContinuity` to recursively traverse chained `EPOCH_CHECKPOINT` archives (with cycle and depth guards) against original and intermediate bases; hoisted `preservesRecordsByFingerprint` to module scope.
+- **Parser Fail-Closed Hardening (`parsers.mjs`)**: Failed closed (`EMPTY_REPORT`, `emptyReport: true`) on empty `lcov.info` files when source files changed; added stable `GoMutant@line:col#hash` exemption matching in `parseGoMutestingText`; emitted `diffScopedUnsupported: true` + warning when `mutmut` summary reports are evaluated under diff-scoped `targets`.
+- **Recursive Monorepo Discovery & Ring 0 Deduplication (`io.mjs`, `stack.mjs`, `config.mjs`, `session.mjs`, `arch.mjs`)**: Fixed `expandWorkspacePattern` so globstar `**` walks subdirectories recursively (skipping dotfiles, `node_modules`, and symlinks); consolidated `stableJson` and `globSegmentToRegex` into Ring 0 (`io.mjs`) and removed unused `SDLC_GITIGNORE_ENTRIES` / `CLAUDE_SDLC_ALLOW_RULES` aliases from `install.mjs`.
+- **Atomic Review Recording & Diff Truncation Signalling (`receipt.mjs`, `guard.mjs`)**: Validated and issued Stage 7 receipts before persisting `session.peerReview` on `approve` so failed issuance leaves session state clean; added `diffTruncated` and direct `git diff` reviewer guidance when `buildReviewPlan` truncates diffs past 32 kB.
+- **Skills, README & Drift CLI Parity (`sealit*`, `drift.mjs`, `README.md`, `docs/specs/*`)**: Guarded standalone-mode template reads and `drift` checks behind `.agent/sealit-config.json` presence, added truncation handling to `sealit-gate`, standardized `adr decide` examples and remediation on `--reviewer` (`--by` kept as alias), completed `sealit/SKILL.md` flag table (`--type`/`--branch`, `merge-driver`), synced the README GitLab CI snippet with `buildGitLabCIWorkflow`, clarified `allowlisted npx packages`, and updated `cap-02`/`cap-04`/`cap-05`/`cap-06`.
+- **Windows CI Parity (`io.mjs`, `guard.mjs`, `tests/**`)**: Preserved literal backslashes in `parseCommandArgv` on `win32`, normalized Windows 8.3 short paths with `fs.realpathSync.native`, handled NTFS execute-bit and CRLF differences, and invoked Git Bash directly in isolated hook fail-closed tests.
+
+### Changed
+- **Windows CI Gate (`cross-platform-tests.yml`)**: Removed `continue-on-error` from `windows-latest` so Linux, macOS, and Windows are all required CI checks (`ADR-036`).
+
+## [0.1.0] - 2026-12-14
+
+### Added
+- **One-Command Zero-Secret SSHSIG Setup (`init --sshsig`, `init --ssh-key <pub>`)**: Scaffolds `.agent/allowed_signers` directly from an existing SSH key (with `~/` expansion, key-type + base64 validation, strict principal sanitization, and symlink refusal) and skips `.agent/.receipt-key`.
+- **Workspace & Monorepo Auto-Discovery (`stack.mjs`)**: Automatically discovers workspace modules from `package.json` `workspaces`, `pnpm-workspace.yaml`, Cargo `[workspace]`, and `go.work`, with root package-manager propagation, unique module naming, `lstatSync` symlink exclusion, and bounded glob depth/fanout.
+- **Bounded Parallel Stryker Mutation Shards (`measure.mjs`)**: Runs multi-file Stryker mutation shards concurrently (`SEALIT_SHARD_CONCURRENCY`) with isolated `.stryker-tmp/shard-*` sandboxes (ignoring `.stryker-tmp` in shard configs to eliminate sibling sandbox races), non-blocking stdio, `NODE_V8_COVERAGE` neutralization, and symlink-ancestor checks.
+- **Hardened GitLab CI Generator (`ci-workflow --provider gitlab`)**: Generates `.gitlab-ci.yml` with fork-MR guards, trusted base-branch engine extraction, script-level secret scrubbing (`unset` + non-secret override), and fail-closed `git fetch`.
+- **Tamper-Proof Audit Ledger Checkpoints (`audit checkpoint [--keep <n>] [--write]`)**: Archives older `docs/AUDIT_CHAIN.jsonl` records to `docs/audit-archive/*.jsonl` linked via an `EPOCH_CHECKPOINT` genesis record with strict Git-object continuity verification, recursive archived-receipt replay blocking (`hasArchivedReceiptSig`), and `--keep 0` SSHSIG bootstrap protection.
+- **Multi-OS CI Matrix, Polyglot E2E Smoke & Demo Proof**: Added `.github/workflows/cross-platform-tests.yml` (`ubuntu-latest`, `macos-latest`, `windows-latest`), `.github/workflows/e2e-polyglot.yml` (Node, Python, Go), and embedded `docs/demo.svg` in `README.md` (`ADR-035`).
+
 ## [0.0.7] - 2026-12-13
 
 ### Security
