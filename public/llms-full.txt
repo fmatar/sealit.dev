@@ -415,12 +415,12 @@ node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" guard verify --sha "$PR_HEA
 
 ---
 
-# Clean Architecture Rings
+# Clean Architecture Rings (Optional)
 URL: https://sealit.dev/guides/clean-architecture-rings/
 
-Sealit includes a **built-in, zero-dependency** JS/TS static import & cycle verifier (`lib/arch.mjs`) that reads the optional **`.archlens/policy.json`** policy schema.
+Layer-ring enforcement in Sealit is **completely optional**. When enabled, Sealit runs a **built-in, zero-dependency** JS/TS static import & cycle verifier (`lib/arch.mjs`) configured via an optional `.archlens/policy.json` file (`sealit init` only scaffolds it if ring directories already exist, and you can turn it off anytime with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`).
 
-> **Zero Dependency on Archlens:** Sealit has **no runtime or package dependency** on Archlens. It implements JS/TS concentric ring and cycle verification directly inside its own zero-dependency kernel, while sharing the `.archlens/policy.json` format with [**Archlens**](https://github.com/fmatar/archlens) so teams can optionally pair Sealit with Archlens for **polyglot AST ring checks** (Python, Go, Rust, Java) and its **interactive visual architecture workbench**.
+> **Optional Archlens Companion (Zero Dependency):** Sealit has **no runtime or package dependency** on Archlens. It shares the `.archlens/policy.json` schema so teams that want **polyglot AST ring checks** (Python, Go, Rust, Java) or an **interactive visual architecture workbench** can optionally pair Sealit with [**Archlens**](https://github.com/fmatar/archlens).
 
 ## Concentric Ring Model
 

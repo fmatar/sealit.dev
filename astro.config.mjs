@@ -64,7 +64,7 @@ export default defineConfig({
             { label: 'GitHub Actions CI', slug: 'guides/ci-github-actions' },
             { label: 'GitLab CI & Self-Hosted Git', slug: 'guides/ci-gitlab' },
             { label: 'Polyglot & Monorepos', slug: 'guides/polyglot-and-monorepos' },
-            { label: 'Clean Architecture Rings', slug: 'guides/clean-architecture-rings' },
+            { label: 'Clean Architecture Rings (Optional)', slug: 'guides/clean-architecture-rings' },
             { label: 'Mutation Testing & Exemptions', slug: 'guides/mutation-testing' },
             { label: 'Scaling the Audit Ledger', slug: 'guides/scaling-audit-ledger' },
           ],

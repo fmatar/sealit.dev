@@ -9,7 +9,6 @@ import AgentWorkflowDemo from './AgentWorkflowDemo.astro';
     <a href="/guides/sshsig-signing/">SSHSIG</a>
     <a href="/security/threat-model/">Security</a>
     <a href="/reference/cli/">CLI</a>
-    <a href="/llms.txt">llms.txt</a>
   </nav>
 
   <section class="sealit-hero-grid">
@@ -77,7 +76,7 @@ import AgentWorkflowDemo from './AgentWorkflowDemo.astro';
       <article class="sealit-ledger-item">
         <div class="sealit-inv-id">Invariant 3 &middot; Spec, ADR &amp; Ring Alignment</div>
         <h3>Architecture and specs cannot drift silently</h3>
-        <p>Changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependency manifests, OpenAPI schemas, or optional <code>.archlens/policy.json</code> rings pause until a human cryptographically signs an ADR.</p>
+        <p>Changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependency manifests, OpenAPI schemas, or optional layer-boundary rings pause until a human cryptographically signs an ADR.</p>
       </article>
       <article class="sealit-ledger-item">
         <div class="sealit-inv-id">Invariant 4 &middot; Shell-Free Execution</div>
@@ -147,8 +146,8 @@ import AgentWorkflowDemo from './AgentWorkflowDemo.astro';
           <li><a href="/security/threat-model/">Threat Model</a><span>Replay defense, signed ADRs &amp; trust anchors</span></li>
           <li><a href="/reference/cli/">CLI Reference</a><span>All 24 commands under the hood</span></li>
           <li><a href="/reference/configuration/">Configuration Schema</a><span>Live JSON Schema &amp; module options</span></li>
-          <li><a href="/guides/clean-architecture-rings/">Clean Architecture Rings</a><span>JS/TS + <code>tsconfig</code> alias checks &amp; Archlens</span></li>
-          <li><a href="/reference/llms-txt/">AI Agent Docs (<code>llms.txt</code>)</a><span>Raw Markdown bundle for LLMs</span></li>
+          <li><a href="/guides/clean-architecture-rings/">Clean Architecture Rings (Optional)</a><span>Optional JS/TS &amp; <code>tsconfig</code> layer boundary checks</span></li>
+          <li><a href="/reference/receipt-and-ledger/">Receipt &amp; Ledger Format</a><span>Per-record <code>v0.2.0</code> schema &amp; signed ADRs</span></li>
         </ul>
       </div>
     </div>
