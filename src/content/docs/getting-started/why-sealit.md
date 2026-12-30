@@ -20,7 +20,7 @@ Sealit turns those rules into a **mechanical, zero-dependency proof kernel**:
 | Failure Mode | What Sealit Enforces |
 | :--- | :--- |
 | Agent commits directly to `main` / `develop` | 4-layer Git hooks (`pre-commit`, `pre-merge-commit`, `pre-push`, `post-merge`) block protected branches and require an active session. |
-| Silent spec, dependency, or contract changes | `sealit drift` detects mutations to `PRODUCT.md`, `docs/specs/*`, lockfiles/manifests, schemas, OpenAPI specs, and `.archlens/policy.json`, blocking merge until a human cryptographically signs an ADR (`sealit-adr`). |
+| Silent spec, dependency, or contract changes | `sealit drift` detects mutations to `PRODUCT.md`, `docs/specs/*`, lockfiles/manifests, schemas, OpenAPI specs, and optional layer-boundary rules, blocking merge until a human cryptographically signs an ADR (`sealit-adr`). |
 | Shallow or stale test claims | `sealit gate` measures fresh diff coverage and diff-scoped mutation scores directly on changed hunks, failing closed on stale reports or unimported `0%` files. |
 | PR tampers with the verifier or steals CI secrets | CI extracts `.agent/scripts` and `.agent/allowed_signers` from the **protected base branch** (`origin/<base>`) and verifies the Stage 7 receipt **before** `npm ci` or untrusted PR code runs. |
 | Agent signs its own receipt | In hardened `SSHSIG` mode, receipts require your personal SSH key (TouchID / Secretive / FIDO2-SK) matched against committed `.agent/allowed_signers`. |

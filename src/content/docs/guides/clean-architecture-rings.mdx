@@ -1,13 +1,11 @@
 ---
-title: Clean Architecture Rings (Optional)
-description: Optional concentric layer-boundary and circular-import checks for JS/TS (including tsconfig path aliases), with optional Archlens polyglot/visual workbench integration.
+title: Layer Boundary Checks (Optional)
+description: Optional zero-dependency concentric layer-boundary and circular-import checks for JavaScript and TypeScript (including tsconfig/jsconfig path aliases).
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Layer-ring enforcement in Sealit is **completely optional**. When enabled, Sealit runs a **built-in, zero-dependency** JS/TS static import & cycle verifier (`lib/arch.mjs`) configured via an optional `.archlens/policy.json` file (`sealit init` only scaffolds it if ring directories already exist, and you can turn it off anytime with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`).
-
-> **Optional Archlens Companion (Zero Dependency):** Sealit has **no runtime or package dependency** on Archlens. It shares the `.archlens/policy.json` schema so teams that want **polyglot AST ring checks** (Python, Go, Rust, Java) or an **interactive visual architecture workbench** can optionally pair Sealit with [**Archlens**](https://github.com/fmatar/archlens).
+Layer-ring enforcement in Sealit is **completely optional**. When enabled, Sealit runs a **built-in, zero-dependency** JS/TS static import and circular-dependency verifier (`lib/arch.mjs`) — `sealit init` only scaffolds a ring policy if standard layer directories (`domain`, `application`, `adapters`, etc.) already exist, and you can disable it anytime with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`.
 
 ## Concentric Ring Model
 
@@ -71,4 +69,5 @@ Modern TypeScript and Next.js/Vite projects frequently import across layers via 
 - **Non-JS/TS repositories**: On pure Python, Go, Rust, or Java repositories without JS/TS sources, Sealit reports `Concentric Clean Architecture skipped (no JS/TS sources)` rather than claiming 0 modules were verified.
 - **Zero-ceremony adoption**: `sealit init` only scaffolds `.archlens/policy.json` when ring directories (`domain`, `application`, `adapters`, etc.) exist, seeds and signs starter `ADR-001` automatically, and exempts empty starter policies on initial bootstrap.
 - **Drift governance**: Any subsequent edit to `.archlens/policy.json` triggers `ARCHITECTURE_POLICY_DRIFT` and requires a cryptographically signed `scope: architectural` ADR (`/sealit-adr`) so an agent can never weaken layer boundaries silently.
-- Need AST-level ring governance for Python, Go, Rust, or Java, or a live visual workbench? See [**github.com/fmatar/archlens**](https://github.com/fmatar/archlens).
+- **Opting out**: Set `"archlens": { "enabled": false }` in `.agent/sealit-config.json` (or omit `.archlens/policy.json`) to skip ring checks altogether.
+- **Polyglot AST checks & visual workbench (optional)**: See [Archlens Companion (Optional)](/integrations/archlens/) if you want AST-level layer governance for Python, Go, Rust, or Java or an interactive visual workbench.

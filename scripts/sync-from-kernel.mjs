@@ -322,9 +322,13 @@ function buildLlmsEndpoints(version) {
 - [GitHub Actions CI](https://sealit.dev/guides/ci-github-actions/): Trusted base-branch verification before \`npm ci\`
 - [GitLab CI & Self-Hosted Git](https://sealit.dev/guides/ci-gitlab/): \`sealit ci-workflow --provider gitlab\`, fork MR guards & secret scrubbing
 - [Polyglot & Monorepos](https://sealit.dev/guides/polyglot-and-monorepos/): JS/TS, Python, Go, Rust, Java + npm/pnpm/Cargo/go.work auto-discovery
-- [Clean Architecture Rings](https://sealit.dev/guides/clean-architecture-rings/): Built-in JS/TS ring & \`tsconfig\` path-alias checks via \`.archlens/policy.json\` (zero runtime dependency; optional Archlens companion at https://github.com/fmatar/archlens)
+- [Layer Boundary Checks (Optional)](https://sealit.dev/guides/clean-architecture-rings/): Optional built-in JS/TS ring & \`tsconfig\` path-alias checks (zero runtime dependencies)
 - [Mutation Testing & Exemptions](https://sealit.dev/guides/mutation-testing/): Diff-scoped Stryker, parallel shards, and audited exemptions
 - [Scaling the Audit Ledger](https://sealit.dev/guides/scaling-audit-ledger/): Conflict-free per-record \`docs/audit/records/\` store, \`audit migrate\`, and \`audit checkpoint\`
+
+## Optional Integrations
+
+- [Archlens Companion (Optional)](https://sealit.dev/integrations/archlens/): Optional polyglot AST layer checks, visual workbench & MCP DIP refactoring companion
 
 ## Reference & Security
 

@@ -64,9 +64,15 @@ export default defineConfig({
             { label: 'GitHub Actions CI', slug: 'guides/ci-github-actions' },
             { label: 'GitLab CI & Self-Hosted Git', slug: 'guides/ci-gitlab' },
             { label: 'Polyglot & Monorepos', slug: 'guides/polyglot-and-monorepos' },
-            { label: 'Clean Architecture Rings (Optional)', slug: 'guides/clean-architecture-rings' },
+            { label: 'Layer Boundary Checks (Optional)', slug: 'guides/clean-architecture-rings' },
             { label: 'Mutation Testing & Exemptions', slug: 'guides/mutation-testing' },
             { label: 'Scaling the Audit Ledger', slug: 'guides/scaling-audit-ledger' },
+          ],
+        },
+        {
+          label: 'Optional Integrations',
+          items: [
+            { label: 'Archlens Companion (Optional)', slug: 'integrations/archlens' },
           ],
         },
         {
@@ -76,7 +82,6 @@ export default defineConfig({
             { label: 'Configuration Schema', slug: 'reference/configuration' },
             { label: 'Canonical Skills', slug: 'reference/skills' },
             { label: 'Receipt & Ledger Format', slug: 'reference/receipt-and-ledger' },
-            { label: 'AI Agent Docs (llms.txt)', slug: 'reference/llms-txt' },
           ],
         },
         {

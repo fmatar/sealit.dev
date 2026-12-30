@@ -11,7 +11,7 @@ Once `npx --yes @sealit/cli init` has been run once, **you never need to memoriz
 
 Across every skill, your agent runs autonomously and **must confirm with you** before:
 
-1. **Approving an ADR** — when `PRODUCT.md`, `docs/specs/*`, dependencies, schemas, CI workflows, or optional `.archlens/policy.json` rings changed.
+1. **Approving an ADR** — when `PRODUCT.md`, `docs/specs/*`, dependencies, schemas, CI workflows, or optional layer-boundary rules changed.
 2. **Signing the Stage 7 merge receipt** — after 2-axis cold review and `sealit gate --no-cache` pass on clean `HEAD` (in `SSHSIG` mode, your personal SSH key / TouchID signs it).
 3. **Pushing to a remote repository** — nothing leaves your machine without your go-ahead.
 4. **Merging a PR** — CI re-verifies the signed receipt from the protected base branch before any PR code runs.

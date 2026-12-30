@@ -25,7 +25,7 @@ The result is stamped into `.agent/.sealit-session.json` bound to `headSha`, `ba
 ### Invariant 3 — Spec, Dependency & Architecture Alignment
 Mutations to governance-sensitive paths trigger `sealit drift`:
 - `PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*.md`
-- `.archlens/policy.json`, CI workflows, `.agent/scripts/*`
+- CI workflows, `.agent/scripts/*`, and optional layer-boundary policies
 - Dependency manifests (`package.json`, `Cargo.toml`, `go.mod`, `pyproject.toml`, etc.)
 - Schemas and OpenAPI contracts (`*.schema.json`, `openapi.yaml`)
 
@@ -165,7 +165,7 @@ Sealit turns those rules into a **mechanical, zero-dependency proof kernel**:
 | Failure Mode | What Sealit Enforces |
 | :--- | :--- |
 | Agent commits directly to `main` / `develop` | 4-layer Git hooks (`pre-commit`, `pre-merge-commit`, `pre-push`, `post-merge`) block protected branches and require an active session. |
-| Silent spec, dependency, or contract changes | `sealit drift` detects mutations to `PRODUCT.md`, `docs/specs/*`, lockfiles/manifests, schemas, OpenAPI specs, and `.archlens/policy.json`, blocking merge until a human cryptographically signs an ADR (`sealit-adr`). |
+| Silent spec, dependency, or contract changes | `sealit drift` detects mutations to `PRODUCT.md`, `docs/specs/*`, lockfiles/manifests, schemas, OpenAPI specs, and optional layer-boundary rules, blocking merge until a human cryptographically signs an ADR (`sealit-adr`). |
 | Shallow or stale test claims | `sealit gate` measures fresh diff coverage and diff-scoped mutation scores directly on changed hunks, failing closed on stale reports or unimported `0%` files. |
 | PR tampers with the verifier or steals CI secrets | CI extracts `.agent/scripts` and `.agent/allowed_signers` from the **protected base branch** (`origin/<base>`) and verifies the Stage 7 receipt **before** `npm ci` or untrusted PR code runs. |
 | Agent signs its own receipt | In hardened `SSHSIG` mode, receipts require your personal SSH key (TouchID / Secretive / FIDO2-SK) matched against committed `.agent/allowed_signers`. |
@@ -415,12 +415,10 @@ node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" guard verify --sha "$PR_HEA
 
 ---
 
-# Clean Architecture Rings (Optional)
+# Layer Boundary Checks (Optional)
 URL: https://sealit.dev/guides/clean-architecture-rings/
 
-Layer-ring enforcement in Sealit is **completely optional**. When enabled, Sealit runs a **built-in, zero-dependency** JS/TS static import & cycle verifier (`lib/arch.mjs`) configured via an optional `.archlens/policy.json` file (`sealit init` only scaffolds it if ring directories already exist, and you can turn it off anytime with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`).
-
-> **Optional Archlens Companion (Zero Dependency):** Sealit has **no runtime or package dependency** on Archlens. It shares the `.archlens/policy.json` schema so teams that want **polyglot AST ring checks** (Python, Go, Rust, Java) or an **interactive visual architecture workbench** can optionally pair Sealit with [**Archlens**](https://github.com/fmatar/archlens).
+Layer-ring enforcement in Sealit is **completely optional**. When enabled, Sealit runs a **built-in, zero-dependency** JS/TS static import and circular-dependency verifier (`lib/arch.mjs`) — `sealit init` only scaffolds a ring policy if standard layer directories (`domain`, `application`, `adapters`, etc.) already exist, and you can disable it anytime with `"archlens": { "enabled": false }` in `.agent/sealit-config.json`.
 
 ## Concentric Ring Model
 
@@ -486,7 +484,8 @@ Modern TypeScript and Next.js/Vite projects frequently import across layers via 
 - **Non-JS/TS repositories**: On pure Python, Go, Rust, or Java repositories without JS/TS sources, Sealit reports `Concentric Clean Architecture skipped (no JS/TS sources)` rather than claiming 0 modules were verified.
 - **Zero-ceremony adoption**: `sealit init` only scaffolds `.archlens/policy.json` when ring directories (`domain`, `application`, `adapters`, etc.) exist, seeds and signs starter `ADR-001` automatically, and exempts empty starter policies on initial bootstrap.
 - **Drift governance**: Any subsequent edit to `.archlens/policy.json` triggers `ARCHITECTURE_POLICY_DRIFT` and requires a cryptographically signed `scope: architectural` ADR (`/sealit-adr`) so an agent can never weaken layer boundaries silently.
-- Need AST-level ring governance for Python, Go, Rust, or Java, or a live visual workbench? See [**github.com/fmatar/archlens**](https://github.com/fmatar/archlens).
+- **Opting out**: Set `"archlens": { "enabled": false }` in `.agent/sealit-config.json` (or omit `.archlens/policy.json`) to skip ring checks altogether.
+- **Polyglot AST checks & visual workbench (optional)**: See [Archlens Companion (Optional)](/integrations/archlens/) if you want AST-level layer governance for Python, Go, Rust, or Java or an interactive visual workbench.
 
 
 ---
@@ -594,7 +593,7 @@ Once `npx --yes @sealit/cli init` has been run once, **you never need to memoriz
 
 Across every skill, your agent runs autonomously and **must confirm with you** before:
 
-1. **Approving an ADR** — when `PRODUCT.md`, `docs/specs/*`, dependencies, schemas, CI workflows, or optional `.archlens/policy.json` rings changed.
+1. **Approving an ADR** — when `PRODUCT.md`, `docs/specs/*`, dependencies, schemas, CI workflows, or optional layer-boundary rules changed.
 2. **Signing the Stage 7 merge receipt** — after 2-axis cold review and `sealit gate --no-cache` pass on clean `HEAD` (in `SSHSIG` mode, your personal SSH key / TouchID signs it).
 3. **Pushing to a remote repository** — nothing leaves your machine without your go-ahead.
 4. **Merging a PR** — CI re-verifies the signed receipt from the protected base branch before any PR code runs.
@@ -876,6 +875,80 @@ OpenSSH `allowed_signers` supports `valid-before` and `valid-after` windows nati
 
 ---
 
+# Archlens Companion (Optional)
+URL: https://sealit.dev/integrations/archlens/
+
+**Archlens is completely optional.** Sealit has **zero runtime, build, or package dependency** on Archlens — you can run Sealit on any repository without installing Archlens or configuring layer rings at all.
+
+For teams that already enforce Concentric Clean Architecture (or want polyglot AST ring checks and a live visual architecture workbench alongside Sealit's proof kernel), Sealit and [**Archlens**](https://github.com/fmatar/archlens) share the `.archlens/policy.json` policy schema out of the box.
+
+## Built-In Sealit Checks vs. Optional Archlens Companion
+
+| Capability | Built into Sealit (0 dependencies) | With Optional Archlens Companion |
+| :--- | :--- | :--- |
+| **Required to use Sealit?** | Optional (`archlens.enabled: false` disables) | **No — 100% optional** |
+| **JS / TS ring & cycle checks** | Built-in lexical + `tsconfig` `paths` scanner (`lib/arch.mjs`) | Full AST graph + visual ring explorer |
+| **Python, Go, Rust & Java rings** | Reports `skipped (no JS/TS sources)` | Full polyglot AST layer & cycle analysis |
+| **Interactive visual diagram** | CLI diagnostics only | Live Dynamic Clean Architecture Workbench UI |
+| **Automated DIP refactoring** | Reports offending `fromFile -> toFile` edge | MCP tools (`synthesizeDipInversion`, `exportLlmDossier`) & agent mailbox |
+| **Policy drift protection** | Cryptographically signed `scope: architectural` ADR required on any `.archlens/policy.json` edit | Governed automatically by Sealit's `drift` & `gate` |
+
+### When you do NOT need Archlens
+- You don't use concentric layer boundaries (leave `.archlens/policy.json` absent or set `"archlens": { "enabled": false }`).
+- Your repository is JavaScript or TypeScript and Sealit's built-in zero-dependency [Layer Boundary Checks](/guides/clean-architecture-rings/) already cover your import and cycle rules.
+
+### When Archlens is worth adding
+- You enforce concentric layer boundaries across **Python, Go, Rust, or Java** services.
+- You want a **live visual architecture workbench** and architectural fitness / Screaming Architecture metrics.
+- You want your coding agent to consume **MCP diagnostics** (`inspectArchitecture`, `synthesizeDipInversion`, `evaluateFitness`) to invert outward dependencies automatically via Dependency Inversion ports.
+
+---
+
+## How Sealit & Archlens Work Together
+
+1. **Shared `.archlens/policy.json` contract**: Both tools read the exact same concentric ring definition (`src`, `order`, `levels`, `foreign`, `omit`), so you never maintain two architecture configs.
+2. **Signed ADR protection against silent boundary weakening**: If an AI agent tries to edit `.archlens/policy.json` to make a layer violation disappear, Sealit triggers `ARCHITECTURE_POLICY_DRIFT` and blocks `sealit gate` until a human cryptographically signs a `scope: architectural` ADR.
+3. **Clean `.gitignore` coexistence**: Archlens's local workbench IPC mailbox files (`.archlens/to-agent.json`, `.archlens/to-viewer.json`) stay untracked while `.archlens/policy.json` stays versioned and ADR-governed.
+
+---
+
+## Quickstart (Optional)
+
+
+### Agent Skill + MCP
+
+
+Install the Archlens agent skill across Claude Code, Antigravity, Cursor, or Codex:
+
+```bash
+npx skills add fmatar/archlens --all -y
+```
+
+
+### Visual Workbench & CLI
+
+
+Scaffold `.archlens/policy.json` (if not already present) and open the live visual workbench on demand:
+
+```bash
+# Scaffold or inspect Clean Architecture policy
+npx @fmatar/archlens-skill --path . --yes
+
+# Launch the interactive visual workbench
+npx @fmatar/archlens-skill start --open
+
+# Or run headless polyglot AST checks in CI (with optional SARIF output)
+npx @fmatar/archlens-skill check --path . --max-violations 0 --detect-cycles
+```
+
+
+
+
+See the [Archlens repository](https://github.com/fmatar/archlens) for full MCP server configuration, polyglot language support, and visual workbench documentation.
+
+
+---
+
 # CLI Reference (Under the Hood)
 URL: https://sealit.dev/reference/cli/
 
@@ -1140,30 +1213,6 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
 ```
 
 </details>
-
-
----
-
-# AI Agent Docs (llms.txt)
-URL: https://sealit.dev/reference/llms-txt/
-
-`sealit.dev` publishes raw, zero-HTML Markdown endpoints at the site root so AI coding agents, RAG pipelines, and IDE assistants can load Sealit's documentation without scraping HTML:
-
-| Endpoint | Contents |
-| :--- | :--- |
-| [`https://sealit.dev/llms.txt`](/llms.txt) | Concise index of every guide, reference, spec, and CLI overview |
-| [`https://sealit.dev/llms-full.txt`](/llms-full.txt) | Complete concatenated Markdown of the entire `sealit.dev` documentation suite |
-| [`https://sealit.dev/schemas/sealit-config.schema.json`](/schemas/sealit-config.schema.json) | Live JSON Schema for `.agent/sealit-config.json` |
-
-## Using with Coding Agents
-
-Point Claude Code, Cursor, Codex, or Antigravity at the index or full manual:
-
-```text
-Read https://sealit.dev/llms.txt and configure this repository with Sealit SSHSIG signing and GitLab CI.
-```
-
-Both `/llms.txt` and `/llms-full.txt` are regenerated automatically from the `fmatar/sealit` kernel on every release build, so agent-facing docs never fall out of sync with the CLI.
 
 
 ---

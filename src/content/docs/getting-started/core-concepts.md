@@ -20,7 +20,7 @@ The result is stamped into `.agent/.sealit-session.json` bound to `headSha`, `ba
 ### Invariant 3 — Spec, Dependency & Architecture Alignment
 Mutations to governance-sensitive paths trigger `sealit drift`:
 - `PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*.md`
-- `.archlens/policy.json`, CI workflows, `.agent/scripts/*`
+- CI workflows, `.agent/scripts/*`, and optional layer-boundary policies
 - Dependency manifests (`package.json`, `Cargo.toml`, `go.mod`, `pyproject.toml`, etc.)
 - Schemas and OpenAPI contracts (`*.schema.json`, `openapi.yaml`)
 

@@ -1,0 +1,72 @@
+---
+title: Archlens Companion (Optional)
+description: Optional polyglot AST architecture governance, visual UML/ring workbench, and MCP Dependency Inversion refactoring companion for Sealit.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+**Archlens is completely optional.** Sealit has **zero runtime, build, or package dependency** on Archlens — you can run Sealit on any repository without installing Archlens or configuring layer rings at all.
+
+For teams that already enforce Concentric Clean Architecture (or want polyglot AST ring checks and a live visual architecture workbench alongside Sealit's proof kernel), Sealit and [**Archlens**](https://github.com/fmatar/archlens) share the `.archlens/policy.json` policy schema out of the box.
+
+## Built-In Sealit Checks vs. Optional Archlens Companion
+
+| Capability | Built into Sealit (0 dependencies) | With Optional Archlens Companion |
+| :--- | :--- | :--- |
+| **Required to use Sealit?** | Optional (`archlens.enabled: false` disables) | **No — 100% optional** |
+| **JS / TS ring & cycle checks** | Built-in lexical + `tsconfig` `paths` scanner (`lib/arch.mjs`) | Full AST graph + visual ring explorer |
+| **Python, Go, Rust & Java rings** | Reports `skipped (no JS/TS sources)` | Full polyglot AST layer & cycle analysis |
+| **Interactive visual diagram** | CLI diagnostics only | Live Dynamic Clean Architecture Workbench UI |
+| **Automated DIP refactoring** | Reports offending `fromFile -> toFile` edge | MCP tools (`synthesizeDipInversion`, `exportLlmDossier`) & agent mailbox |
+| **Policy drift protection** | Cryptographically signed `scope: architectural` ADR required on any `.archlens/policy.json` edit | Governed automatically by Sealit's `drift` & `gate` |
+
+### When you do NOT need Archlens
+- You don't use concentric layer boundaries (leave `.archlens/policy.json` absent or set `"archlens": { "enabled": false }`).
+- Your repository is JavaScript or TypeScript and Sealit's built-in zero-dependency [Layer Boundary Checks](/guides/clean-architecture-rings/) already cover your import and cycle rules.
+
+### When Archlens is worth adding
+- You enforce concentric layer boundaries across **Python, Go, Rust, or Java** services.
+- You want a **live visual architecture workbench** and architectural fitness / Screaming Architecture metrics.
+- You want your coding agent to consume **MCP diagnostics** (`inspectArchitecture`, `synthesizeDipInversion`, `evaluateFitness`) to invert outward dependencies automatically via Dependency Inversion ports.
+
+---
+
+## How Sealit & Archlens Work Together
+
+1. **Shared `.archlens/policy.json` contract**: Both tools read the exact same concentric ring definition (`src`, `order`, `levels`, `foreign`, `omit`), so you never maintain two architecture configs.
+2. **Signed ADR protection against silent boundary weakening**: If an AI agent tries to edit `.archlens/policy.json` to make a layer violation disappear, Sealit triggers `ARCHITECTURE_POLICY_DRIFT` and blocks `sealit gate` until a human cryptographically signs a `scope: architectural` ADR.
+3. **Clean `.gitignore` coexistence**: Archlens's local workbench IPC mailbox files (`.archlens/to-agent.json`, `.archlens/to-viewer.json`) stay untracked while `.archlens/policy.json` stays versioned and ADR-governed.
+
+---
+
+## Quickstart (Optional)
+
+<Tabs>
+<TabItem label="Agent Skill + MCP">
+
+Install the Archlens agent skill across Claude Code, Antigravity, Cursor, or Codex:
+
+```bash
+npx skills add fmatar/archlens --all -y
+```
+
+</TabItem>
+<TabItem label="Visual Workbench & CLI">
+
+Scaffold `.archlens/policy.json` (if not already present) and open the live visual workbench on demand:
+
+```bash
+# Scaffold or inspect Clean Architecture policy
+npx @fmatar/archlens-skill --path . --yes
+
+# Launch the interactive visual workbench
+npx @fmatar/archlens-skill start --open
+
+# Or run headless polyglot AST checks in CI (with optional SARIF output)
+npx @fmatar/archlens-skill check --path . --max-violations 0 --detect-cycles
+```
+
+</TabItem>
+</Tabs>
+
+See the [Archlens repository](https://github.com/fmatar/archlens) for full MCP server configuration, polyglot language support, and visual workbench documentation.
