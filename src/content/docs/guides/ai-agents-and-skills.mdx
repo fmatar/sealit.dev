@@ -59,8 +59,22 @@ npx --yes @sealit/cli init --agents codex
 npx --yes @sealit/cli init --agents copilot
 ```
 
-- **Skills installed**: `.github/skills/sealit*`.
+- **Skills installed**: `.claude/skills/sealit*` (mirrored from canonical `.agent/skills/sealit*`).
 - **Rules**: Marked `SEALIT-RULES` block in `.github/copilot-instructions.md`.
+
+</TabItem>
+<TabItem label="Skills-Only (npx skills)">
+
+```bash
+# Current repository only (.agents/skills) — no hooks or CI gate
+npx skills add fmatar/sealit
+
+# Global across your coding agents
+npx skills add fmatar/sealit -g
+```
+
+- **Standalone mode** (when `.agent/sealit-config.json` is absent): `/sealit-spec`, `/sealit-adr`, and `/sealit-tdd` work immediately using your repository's native Markdown conventions and test runner—without claiming kernel verification.
+- **Full proof mode**: `/sealit-flow` and `/sealit-gate` require the Proof Kernel and prompt you to run `/sealit init` when you're ready for mechanical drift guards and signed merge receipts.
 
 </TabItem>
 </Tabs>

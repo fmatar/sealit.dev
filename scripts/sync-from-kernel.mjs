@@ -381,6 +381,32 @@ if (!kernelDir) {
 const pkg = JSON.parse(fs.readFileSync(path.join(kernelDir, 'package.json'), 'utf8'));
 const version = pkg.version || '0.1.0';
 
+writeFile('src/generated/kernel-meta.json', `${JSON.stringify({ version }, null, 2)}\n`);
+const sitePkgPath = path.join(SITE_ROOT, 'package.json');
+if (fs.existsSync(sitePkgPath)) {
+  const sitePkg = JSON.parse(fs.readFileSync(sitePkgPath, 'utf8'));
+  if (sitePkg.version !== version) {
+    sitePkg.version = version;
+    fs.writeFileSync(sitePkgPath, `${JSON.stringify(sitePkg, null, 2)}\n`, 'utf8');
+  }
+}
+const siteLockPath = path.join(SITE_ROOT, 'package-lock.json');
+if (fs.existsSync(siteLockPath)) {
+  const siteLock = JSON.parse(fs.readFileSync(siteLockPath, 'utf8'));
+  let lockChanged = false;
+  if (siteLock.version !== version) {
+    siteLock.version = version;
+    lockChanged = true;
+  }
+  if (siteLock.packages?.[''] && siteLock.packages[''].version !== version) {
+    siteLock.packages[''].version = version;
+    lockChanged = true;
+  }
+  if (lockChanged) {
+    fs.writeFileSync(siteLockPath, `${JSON.stringify(siteLock, null, 2)}\n`, 'utf8');
+  }
+}
+
 copyAsset(kernelDir, 'docs/logo-dark.svg', 'src/assets/logo-dark.svg');
 copyAsset(kernelDir, 'docs/logo-light.svg', 'src/assets/logo-light.svg');
 copyAsset(kernelDir, 'docs/icon.svg', 'public/favicon.svg');

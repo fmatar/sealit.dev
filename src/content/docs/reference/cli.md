@@ -1,14 +1,14 @@
 ---
 title: CLI Reference (Under the Hood)
-description: Complete 24-command engine reference invoked automatically by Sealit's 6 agent skills and CI pipelines (v0.2.0).
+description: Complete 24-command engine reference invoked automatically by Sealit's 6 agent skills and CI pipelines (v0.2.1).
 ---
 
-> **Day-to-day tip:** Most engineers never run these commands manually — run `npx --yes @sealit/cli init` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v0.2.0**).
+> **Day-to-day tip:** Most engineers never run these commands manually — run `npx --yes @sealit/cli init` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v0.2.1**).
 
 ## Full Command Reference
 
 ```text
-Sealit Alignment + Proof Kernel v0.2.0
+Sealit Alignment + Proof Kernel v0.2.1
 
 Usage:
   sealit <command> [flags] [--json] [--verbose]

@@ -42,8 +42,25 @@ Sealit is engineered around a strict, explicit threat model: **assume PR diffs, 
 - **Attack**: Committing `.env`, `.agent/.receipt-key`, case variants (`.Env`, `.agent/.Receipt-Key` on macOS/Windows), NUL-padded binary-disguised text files, or API keys/tokens in diffs.
 - **Defense**: `scanDiffSecrets` inspects commit/worktree diffs with literal pathspecs, detects binary-disguised text files, blocks secret filenames case-insensitively, and scans added hunks for private keys, cloud credentials, tokens, and `SEALIT_RECEIPT_KEY` assignments.
 
+## Trust-Boundary Comparison Matrix
+
+| Mode | CI Secret Needed | Stops Stale / Faked Test Claims | Stops PR Verifier Tampering | Stops Same-Shell Agent Self-Signing |
+| :--- | :---: | :---: | :---: | :---: |
+| **Advisory Rules Only (`CLAUDE.md` / `AGENTS.md`)** | None | No | No | No |
+| **Fallback `HMAC-SHA256` (`sealit init --hmac`)** | `SEALIT_RECEIPT_KEY` | **Yes** | **Yes** | No (local process can read `.agent/.receipt-key`) |
+| **Software `SSHSIG` (`sealit init` w/ unencrypted SSH key)** | **None (`0`)** | **Yes** | **Yes** | No (local shell can invoke unencrypted key) |
+| **Hardware / TouchID `SSHSIG` (`sk-ssh-ed25519`, Secretive, `ssh-add -c`)** | **None (`0`)** | **Yes** | **Yes** | **Yes (requires physical human touch)** |
+
+## Supply-Chain & Skill Verification
+
+Sealit enforces the same zero-trust standards on its own published package and agent skills that it enforces on consumer repositories:
+
+- **Zero runtime npm dependencies**: `@sealit/cli` ships as 19 auditable ESM modules under `.agent/scripts/` (`<= 850` LOC each) with an empty runtime `dependencies` graph.
+- **OIDC Trusted Publishing & npm Provenance**: Production releases publish exclusively from `refs/heads/main` via GitHub OIDC Trusted Publisher (`npm publish --access public --provenance`) with zero long-lived `NPM_TOKEN` secrets.
+- **40-char Commit-SHA Pinned Workflows & Lockfile-Hashed Caches**: Every generated and repository GitHub Action `uses:` directive is pinned to a full 40-character commit SHA, and Stryker incremental caches are keyed on lockfile digests (`hashFiles(...)`) and restored strictly *after* pre-install receipt verification.
+- **Skill Security Audits (`0/100 SAFE`)**: All 6 canonical skills (`.agent/skills/sealit*`) are continuously verified by `sealit skill-audit` (frontmatter schema, line budgets, `npx` allowlist, cross-skill isolation) and score **`0/100` (`SAFE`)** under **NVIDIA SkillSpector**.
+
 ## Honest Scope Boundaries
 
 - **Hardware-backed `SSHSIG` vs. unencrypted software SSH keys**: An AI agent running in your local shell can invoke an unencrypted software SSH key without human interaction. For untrusted-agent threat models, pair `SSHSIG` mode with a hardware-backed FIDO2 key (`sk-ssh-ed25519@openssh.com` / `sk-ecdsa-*`), TouchID / Secretive, or `ssh-add -c` (`sealit doctor` emits an explicit advisory when only software keys are present in `.agent/allowed_signers`).
 - **Fallback `HMAC-SHA256` mode (`--hmac`)**: Because `.agent/.receipt-key` lives on the developer workstation, `--hmac` mode protects against accidental agent shortcuts, stale claims, and CI tampering — **not** a malicious local process reading `.agent/.receipt-key`.
-- **Zero runtime dependencies & SHA-pinned CI**: Minimizes supply-chain surface area; all 19 runtime scripts live directly under `.agent/scripts/` (`<= 850` LOC each), and all generated GitHub Actions steps pin 40-character commit SHAs.

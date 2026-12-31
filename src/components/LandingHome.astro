@@ -1,6 +1,7 @@
 ---
 import ReceiptInspector from './ReceiptInspector.astro';
 import AgentWorkflowDemo from './AgentWorkflowDemo.astro';
+import kernelMeta from '../generated/kernel-meta.json';
 ---
 <div class="sealit-home not-content">
   <nav class="sealit-mobile-nav" aria-label="Quick navigation">
@@ -13,7 +14,10 @@ import AgentWorkflowDemo from './AgentWorkflowDemo.astro';
 
   <section class="sealit-hero-grid">
     <div class="sealit-hero-copy">
-      <div class="sealit-eyebrow">Prompt-First Agent Kernel &middot; Zero Dependencies</div>
+      <div class="sealit-eyebrow">
+        <a class="sealit-eyebrow-version" href="/security/changelog/">v{kernelMeta.version}</a>
+        <span>Prompt-First Agent Kernel &middot; Zero Dependencies</span>
+      </div>
       <h1 class="sealit-headline">
         AI agents love saying <em>&ldquo;all tests pass.&rdquo;</em> Sealit makes them prove it before merge.
       </h1>

@@ -1,4 +1,4 @@
-# sealit (v0.2.0)
+# sealit (v0.2.1)
 
 > Alignment and Proof Kernel for AI Coding Agents — Spec/ADR drift guard, diff coverage & mutation gate, and cryptographic SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
 

@@ -1,4 +1,4 @@
-# sealit — Complete Documentation (v0.2.0)
+# sealit — Complete Documentation (v0.2.1)
 
 Source: https://sealit.dev
 
@@ -56,6 +56,10 @@ You only run **one setup command once per repository**. After that, you stay in 
 
 Run this once at the root of your repository (or ask your coding agent to run it for you):
 
+
+  ### GitHub Actions (Default)
+
+
 ```bash
 # Default when an SSH key exists: Asymmetric OpenSSH SSHSIG (zero shared CI secrets)
 npx --yes @sealit/cli init
@@ -64,10 +68,24 @@ npx --yes @sealit/cli init
 npx --yes @sealit/cli init --hmac
 ```
 
-This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), provisions stack-aware `.gitignore` entries, installs the 4-layer Git hooks, generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml`, configures `SSHSIG` (or `--hmac`) signing, seeds and cryptographically signs starter **`ADR-001`**, and installs the **6 canonical skills** into your chosen coding agents.
+  
+  ### GitLab CI
 
-> If you opted into `--hmac` fallback mode instead of default `SSHSIG`, upload the shared key to CI once:
-> `tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY`
+
+```bash
+# Initialize repository + generate two-stage pre-install .gitlab-ci.yml
+npx --yes @sealit/cli init
+npx @sealit/cli ci-workflow --provider gitlab
+```
+
+  
+
+
+This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), provisions stack-aware `.gitignore` entries, installs the 4-layer Git hooks, generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml` (or `.gitlab-ci.yml`), configures `SSHSIG` (or `--hmac`) signing, seeds and cryptographically signs starter **`ADR-001`**, and installs the **6 canonical skills** into your chosen coding agents.
+
+> **Make approvals physically unforgeable (Hardware `sk-*` / TouchID):** An AI agent running in your local terminal can invoke an unencrypted software SSH key without prompting you. Pair `SSHSIG` with a hardware FIDO2 key (`npx --yes @sealit/cli init --ssh-key ~/.ssh/id_ed25519_sk.pub`), TouchID / Secretive, or `ssh-add -c` so every ADR approval and Stage 7 merge receipt requires your physical tap.
+>
+> *(If you opted into `--hmac` fallback mode instead of `SSHSIG`, upload the shared key to CI once: `tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY`.)*
 
 ## Step 2 — Commit Adoption & Start Building with Prompts
 
@@ -241,8 +259,23 @@ npx --yes @sealit/cli init --agents codex
 npx --yes @sealit/cli init --agents copilot
 ```
 
-- **Skills installed**: `.github/skills/sealit*`.
+- **Skills installed**: `.claude/skills/sealit*` (mirrored from canonical `.agent/skills/sealit*`).
 - **Rules**: Marked `SEALIT-RULES` block in `.github/copilot-instructions.md`.
+
+
+### Skills-Only (npx skills)
+
+
+```bash
+# Current repository only (.agents/skills) — no hooks or CI gate
+npx skills add fmatar/sealit
+
+# Global across your coding agents
+npx skills add fmatar/sealit -g
+```
+
+- **Standalone mode** (when `.agent/sealit-config.json` is absent): `/sealit-spec`, `/sealit-adr`, and `/sealit-tdd` work immediately using your repository's native Markdown conventions and test runner—without claiming kernel verification.
+- **Full proof mode**: `/sealit-flow` and `/sealit-gate` require the Proof Kernel and prompt you to run `/sealit init` when you're ready for mechanical drift guards and signed merge receipts.
 
 
 
@@ -556,13 +589,219 @@ Sealit is written in zero-dependency Node.js, while its verification engine nati
 
 | Language | Auto-Detected Commands | Coverage Format | Mutation Parser |
 | :--- | :--- | :--- | :--- |
-| **JavaScript / TypeScript** | `npm` / `pnpm` / `yarn` / `bun`, `node --test`, Vitest, Jest, c8 | LCOV (`coverage/lcov.info`) | StrykerJS JSON (`reports/mutation/mutation.json`) |
-| **Python** | `pytest`, `pytest --cov --cov-report=xml:coverage/coverage.xml` | Cobertura XML (`coverage/coverage.xml`) | `mutmut` |
-| **Go** | `go test -coverprofile=coverage/cover.out ./...` | Go `coverprofile` (`coverage/cover.out`) | `go-mutesting` |
-| **Rust** | `cargo clippy`, `cargo test`, `cargo llvm-cov --lcov` | LCOV (`coverage/lcov.info`) | `cargo-mutants` |
-| **Java (Maven / Gradle)** | `mvn test`, `./gradlew test`, JaCoCo | JaCoCo XML (`jacoco.xml` / `jacocoTestReport.xml`) | PIT (`mutations.xml`) |
+| **JavaScript / TypeScript** | `npm` / `pnpm` / `yarn` / `bun`, `node --test`, Vitest, Jest, c8 | LCOV (`coverage/lcov.info` — summary-only `coverage-summary.json` fails closed on source diffs) | StrykerJS JSON (`reports/mutation/mutation.json`) |
+| **Python** | `pytest`, `pytest --cov --cov-report=xml:coverage/coverage.xml` | Cobertura XML (`coverage/coverage.xml`), LCOV | `mutmut` (`.mutmut-results.json` / `.txt` — whole-repo summary; emits advisory when diff-scoped) |
+| **Go** | `go test -coverprofile=coverage/cover.out ./...` | Go `coverprofile` (`coverage/cover.out`) | `go-mutesting` (`go-mutesting.txt` — stable `GoMutant@line:col#hash` exemptions) |
+| **Rust** | `cargo clippy`, `cargo test`, `cargo llvm-cov --lcov` | LCOV (`coverage/lcov.info`), Cobertura XML | `cargo-mutants` (`outcomes.json`) |
+| **Java / Kotlin** | `mvn test`, `./gradlew test`, JaCoCo | JaCoCo XML (`jacoco.xml` — summary-only `jacoco.csv` fails closed on source diffs) | PITest (`mutations.xml`) |
 
 `sealit init` and `sealit upgrade` also automatically provision stack-appropriate `.gitignore` rules (`node_modules/`, `__pycache__/`, `.pytest_cache/`, `.coverage`, `target/`, `.gradle/`, `build/`) so coverage and build outputs never dirty your working tree before sealing a receipt.
+
+## Ready-to-Copy `.agent/sealit-config.json` Recipes
+
+All configured commands run via `execFileSync` with `shell: false` (Invariant 4 — no pipes, `&&`, or subshells).
+
+
+  ### TypeScript (Vitest + Stryker)
+
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "typescript",
+      "commands": {
+        "lint": "npm run lint",
+        "build": "npm run build",
+        "test": "npx vitest run",
+        "coverage": "npx vitest run --coverage.enabled --coverage.reporter=lcov",
+        "coverageFile": "coverage/lcov.info",
+        "mutation": "./node_modules/.bin/stryker run"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 75
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  
+  ### Python (pytest + mutmut)
+
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "python",
+      "commands": {
+        "lint": "ruff check .",
+        "build": null,
+        "test": "pytest",
+        "coverage": "pytest --cov=src --cov-report=xml:coverage/coverage.xml",
+        "coverageFile": "coverage/coverage.xml",
+        "mutation": "mutmut run"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 70
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+> **Note on `mutmut`:** `mutmut` summary reports aggregate mutation kills across the whole module rather than per-hunk line numbers; Sealit evaluates the threshold and emits a `diffScopedUnsupported` warning so reviewers see the exact measurement scope.
+
+  
+  ### Go (coverprofile + go-mutesting)
+
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "go",
+      "commands": {
+        "lint": "go vet ./...",
+        "build": "go build ./...",
+        "test": "go test ./...",
+        "coverage": "go test -coverprofile=coverage/cover.out ./...",
+        "coverageFile": "coverage/cover.out",
+        "mutation": "go-mutesting ./..."
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 70
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  
+  ### Rust (cargo-llvm-cov + cargo-mutants)
+
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "rust",
+      "commands": {
+        "lint": "cargo clippy -- -D warnings",
+        "build": "cargo build",
+        "test": "cargo test",
+        "coverage": "cargo llvm-cov --lcov --output-path coverage/lcov.info",
+        "coverageFile": "coverage/lcov.info",
+        "mutation": "cargo mutants --output reports"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 75
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  
+  ### Java (JaCoCo + PITest)
+
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "java",
+      "commands": {
+        "lint": null,
+        "build": "mvn test-compile -B",
+        "test": "mvn test -B",
+        "coverage": "mvn test jacoco:report -B",
+        "coverageFile": "target/site/jacoco/jacoco.xml",
+        "mutation": "mvn test-compile org.pitest:pitest-maven:mutationCoverage -B"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 70
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  
+  ### Monorepo (Polyglot)
+
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "web",
+      "path": "apps/web",
+      "language": "typescript",
+      "commands": {
+        "lint": "pnpm run lint",
+        "build": "pnpm run build",
+        "test": "pnpm test",
+        "coverage": "pnpm run test:coverage",
+        "coverageFile": "coverage/lcov.info",
+        "mutation": "../../node_modules/.bin/stryker run"
+      },
+      "thresholds": { "diffCoverage": 85, "mutationScore": 75 }
+    },
+    {
+      "name": "billing-worker",
+      "path": "services/billing",
+      "language": "go",
+      "commands": {
+        "lint": "go vet ./...",
+        "build": "go build ./...",
+        "test": "go test ./...",
+        "coverage": "go test -coverprofile=coverage/cover.out ./...",
+        "coverageFile": "coverage/cover.out",
+        "mutation": null
+      },
+      "thresholds": { "diffCoverage": 90, "mutationScore": null }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  
+
 
 ## Workspace Monorepo Auto-Discovery
 
@@ -952,12 +1191,12 @@ See the [Archlens repository](https://github.com/fmatar/archlens) for full MCP s
 # CLI Reference (Under the Hood)
 URL: https://sealit.dev/reference/cli/
 
-> **Day-to-day tip:** Most engineers never run these commands manually — run `npx --yes @sealit/cli init` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v0.2.0**).
+> **Day-to-day tip:** Most engineers never run these commands manually — run `npx --yes @sealit/cli init` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v0.2.1**).
 
 ## Full Command Reference
 
 ```text
-Sealit Alignment + Proof Kernel v0.2.0
+Sealit Alignment + Proof Kernel v0.2.1
 
 Usage:
   sealit <command> [flags] [--json] [--verbose]
@@ -1670,6 +1909,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-31
+
+### Changed
+- **Lockfile-Hashed Stryker CI Cache Keys & Docs Release Dispatch (`workflow.mjs`, `sealit-quality-gate.yml`, `release.yml`, `ADR-20261231-52d9c4`)**: Added lockfile digest keying (`hashFiles('package-lock.json', 'pnpm-lock.yaml', 'yarn.lock', 'bun.lock*')`) to generated and repository Stryker incremental CI cache steps (with `workflowNeedsUpgrade` detection) so mutator upgrades invalidate stale caches automatically, and added an isolated `sync-docs` job in `release.yml` to dispatch `sealit-release` rebuild events to `fmatar/sealit.dev`.
+- **Dogfood Per-Record Audit Store Migration (`docs/audit/records/`, `docs/audit-archive/`, `ADR-20261231-52d9c4`)**: Migrated `fmatar/sealit` from legacy `docs/AUDIT_CHAIN.jsonl` to conflict-free per-record `docs/audit/records/YYYY/MM/*.json` storage via `sealit audit migrate --write`, freezing historical JSONL records behind an immutable `EPOCH_CHECKPOINT`.
+
+### Security
+- **SkillSpector Supply-Chain Remediation & `tap-runner` Removal (`package.json`, `stryker.config.json`, `.skillspector-baseline.yaml`, `ADR-20261231-52d9c4`)**: Upgraded `@stryker-mutator/core` to exact `10.3.0` (resolving dev-only `semver@7.7.4` `CVE-2026-137201`) and exported the `tap` options schema directly from `tests/helpers/stryker-node-runner.mjs` so `@stryker-mutator/tap-runner` and transitive `glob@13.0.7` (`CVE-2026-162270`, `CVE-2026-137196`, `CVE-2026-162268`) are removed completely; added a curated, exact-advisory-scoped `.skillspector-baseline.yaml` for the residual dev-only `minimatch@10.2.6` advisories and the intentionally unpinned `@sealit/cli` standalone init/doctor fallback in `sealit/SKILL.md`. Runtime dependencies remain empty.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added
@@ -1861,6 +2109,7 @@ Open-source Alignment and Proof Kernel for AI coding agents (`Antigravity`, `Cla
 | ADR-035 | Multi-OS CI Matrix, SSHSIG Init, Monorepo Discovery, Parallel Mutation Shards, GitLab CI, and Audit Checkpoints | `architectural` | `accepted` | L-25 | None |
 | ADR-036 | Audit Remediation: Locked Checkpoints, Fail-Closed LCOV, Recursive Workspaces, Atomic Review & Hardened Windows CI | `architectural` | `accepted` | L-26 | None |
 | ADR-037 | Standalone OSS Hardening: Signed ADRs, Per-Record Audit Store, Stale-Branch Squash Verifier, Path Aliases, and SHA-Pinned Adoption | `architectural` | `accepted` | L-31 | CAP-01, CAP-03, CAP-05, CAP-06 |
+| ADR-20261231-52d9c4 | v0.2.1 Supply-Chain Remediation, Lockfile-Hashed Stryker CI Cache, Docs Release Dispatch, and Per-Record Audit Migration | `architectural` | `accepted` | L-34 | CAP-04, CAP-05 |
 
 
 ---
@@ -2049,8 +2298,25 @@ Sealit is engineered around a strict, explicit threat model: **assume PR diffs, 
 - **Attack**: Committing `.env`, `.agent/.receipt-key`, case variants (`.Env`, `.agent/.Receipt-Key` on macOS/Windows), NUL-padded binary-disguised text files, or API keys/tokens in diffs.
 - **Defense**: `scanDiffSecrets` inspects commit/worktree diffs with literal pathspecs, detects binary-disguised text files, blocks secret filenames case-insensitively, and scans added hunks for private keys, cloud credentials, tokens, and `SEALIT_RECEIPT_KEY` assignments.
 
+## Trust-Boundary Comparison Matrix
+
+| Mode | CI Secret Needed | Stops Stale / Faked Test Claims | Stops PR Verifier Tampering | Stops Same-Shell Agent Self-Signing |
+| :--- | :---: | :---: | :---: | :---: |
+| **Advisory Rules Only (`CLAUDE.md` / `AGENTS.md`)** | None | No | No | No |
+| **Fallback `HMAC-SHA256` (`sealit init --hmac`)** | `SEALIT_RECEIPT_KEY` | **Yes** | **Yes** | No (local process can read `.agent/.receipt-key`) |
+| **Software `SSHSIG` (`sealit init` w/ unencrypted SSH key)** | **None (`0`)** | **Yes** | **Yes** | No (local shell can invoke unencrypted key) |
+| **Hardware / TouchID `SSHSIG` (`sk-ssh-ed25519`, Secretive, `ssh-add -c`)** | **None (`0`)** | **Yes** | **Yes** | **Yes (requires physical human touch)** |
+
+## Supply-Chain & Skill Verification
+
+Sealit enforces the same zero-trust standards on its own published package and agent skills that it enforces on consumer repositories:
+
+- **Zero runtime npm dependencies**: `@sealit/cli` ships as 19 auditable ESM modules under `.agent/scripts/` (`<= 850` LOC each) with an empty runtime `dependencies` graph.
+- **OIDC Trusted Publishing & npm Provenance**: Production releases publish exclusively from `refs/heads/main` via GitHub OIDC Trusted Publisher (`npm publish --access public --provenance`) with zero long-lived `NPM_TOKEN` secrets.
+- **40-char Commit-SHA Pinned Workflows & Lockfile-Hashed Caches**: Every generated and repository GitHub Action `uses:` directive is pinned to a full 40-character commit SHA, and Stryker incremental caches are keyed on lockfile digests (`hashFiles(...)`) and restored strictly *after* pre-install receipt verification.
+- **Skill Security Audits (`0/100 SAFE`)**: All 6 canonical skills (`.agent/skills/sealit*`) are continuously verified by `sealit skill-audit` (frontmatter schema, line budgets, `npx` allowlist, cross-skill isolation) and score **`0/100` (`SAFE`)** under **NVIDIA SkillSpector**.
+
 ## Honest Scope Boundaries
 
 - **Hardware-backed `SSHSIG` vs. unencrypted software SSH keys**: An AI agent running in your local shell can invoke an unencrypted software SSH key without human interaction. For untrusted-agent threat models, pair `SSHSIG` mode with a hardware-backed FIDO2 key (`sk-ssh-ed25519@openssh.com` / `sk-ecdsa-*`), TouchID / Secretive, or `ssh-add -c` (`sealit doctor` emits an explicit advisory when only software keys are present in `.agent/allowed_signers`).
 - **Fallback `HMAC-SHA256` mode (`--hmac`)**: Because `.agent/.receipt-key` lives on the developer workstation, `--hmac` mode protects against accidental agent shortcuts, stale claims, and CI tampering — **not** a malicious local process reading `.agent/.receipt-key`.
-- **Zero runtime dependencies & SHA-pinned CI**: Minimizes supply-chain surface area; all 19 runtime scripts live directly under `.agent/scripts/` (`<= 850` LOC each), and all generated GitHub Actions steps pin 40-character commit SHAs.

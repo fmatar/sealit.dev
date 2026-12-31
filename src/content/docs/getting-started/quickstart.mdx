@@ -13,6 +13,9 @@ You only run **one setup command once per repository**. After that, you stay in 
 
 Run this once at the root of your repository (or ask your coding agent to run it for you):
 
+<Tabs>
+  <TabItem label="GitHub Actions (Default)">
+
 ```bash
 # Default when an SSH key exists: Asymmetric OpenSSH SSHSIG (zero shared CI secrets)
 npx --yes @sealit/cli init
@@ -21,10 +24,23 @@ npx --yes @sealit/cli init
 npx --yes @sealit/cli init --hmac
 ```
 
-This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), provisions stack-aware `.gitignore` entries, installs the 4-layer Git hooks, generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml`, configures `SSHSIG` (or `--hmac`) signing, seeds and cryptographically signs starter **`ADR-001`**, and installs the **6 canonical skills** into your chosen coding agents.
+  </TabItem>
+  <TabItem label="GitLab CI">
 
-> If you opted into `--hmac` fallback mode instead of default `SSHSIG`, upload the shared key to CI once:
-> `tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY`
+```bash
+# Initialize repository + generate two-stage pre-install .gitlab-ci.yml
+npx --yes @sealit/cli init
+npx @sealit/cli ci-workflow --provider gitlab
+```
+
+  </TabItem>
+</Tabs>
+
+This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), provisions stack-aware `.gitignore` entries, installs the 4-layer Git hooks, generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml` (or `.gitlab-ci.yml`), configures `SSHSIG` (or `--hmac`) signing, seeds and cryptographically signs starter **`ADR-001`**, and installs the **6 canonical skills** into your chosen coding agents.
+
+> **Make approvals physically unforgeable (Hardware `sk-*` / TouchID):** An AI agent running in your local terminal can invoke an unencrypted software SSH key without prompting you. Pair `SSHSIG` with a hardware FIDO2 key (`npx --yes @sealit/cli init --ssh-key ~/.ssh/id_ed25519_sk.pub`), TouchID / Secretive, or `ssh-add -c` so every ADR approval and Stage 7 merge receipt requires your physical tap.
+>
+> *(If you opted into `--hmac` fallback mode instead of `SSHSIG`, upload the shared key to CI once: `tr -d '\r\n' < .agent/.receipt-key | gh secret set SEALIT_RECEIPT_KEY`.)*
 
 ## Step 2 — Commit Adoption & Start Building with Prompts
 

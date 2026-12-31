@@ -1,0 +1,237 @@
+---
+title: Polyglot & Monorepos
+description: Automatic stack detection, copy-paste .agent/sealit-config.json recipes across JS/TS, Python, Go, Rust, and Java, plus workspace monorepo discovery.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+Sealit is written in zero-dependency Node.js, while its verification engine natively parses coverage and mutation reports across **5 major ecosystems** and **workspace monorepos**.
+
+## Supported Languages & Parsers
+
+| Language | Auto-Detected Commands | Coverage Format | Mutation Parser |
+| :--- | :--- | :--- | :--- |
+| **JavaScript / TypeScript** | `npm` / `pnpm` / `yarn` / `bun`, `node --test`, Vitest, Jest, c8 | LCOV (`coverage/lcov.info` — summary-only `coverage-summary.json` fails closed on source diffs) | StrykerJS JSON (`reports/mutation/mutation.json`) |
+| **Python** | `pytest`, `pytest --cov --cov-report=xml:coverage/coverage.xml` | Cobertura XML (`coverage/coverage.xml`), LCOV | `mutmut` (`.mutmut-results.json` / `.txt` — whole-repo summary; emits advisory when diff-scoped) |
+| **Go** | `go test -coverprofile=coverage/cover.out ./...` | Go `coverprofile` (`coverage/cover.out`) | `go-mutesting` (`go-mutesting.txt` — stable `GoMutant@line:col#hash` exemptions) |
+| **Rust** | `cargo clippy`, `cargo test`, `cargo llvm-cov --lcov` | LCOV (`coverage/lcov.info`), Cobertura XML | `cargo-mutants` (`outcomes.json`) |
+| **Java / Kotlin** | `mvn test`, `./gradlew test`, JaCoCo | JaCoCo XML (`jacoco.xml` — summary-only `jacoco.csv` fails closed on source diffs) | PITest (`mutations.xml`) |
+
+`sealit init` and `sealit upgrade` also automatically provision stack-appropriate `.gitignore` rules (`node_modules/`, `__pycache__/`, `.pytest_cache/`, `.coverage`, `target/`, `.gradle/`, `build/`) so coverage and build outputs never dirty your working tree before sealing a receipt.
+
+## Ready-to-Copy `.agent/sealit-config.json` Recipes
+
+All configured commands run via `execFileSync` with `shell: false` (Invariant 4 — no pipes, `&&`, or subshells).
+
+<Tabs>
+  <TabItem label="TypeScript (Vitest + Stryker)">
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "typescript",
+      "commands": {
+        "lint": "npm run lint",
+        "build": "npm run build",
+        "test": "npx vitest run",
+        "coverage": "npx vitest run --coverage.enabled --coverage.reporter=lcov",
+        "coverageFile": "coverage/lcov.info",
+        "mutation": "./node_modules/.bin/stryker run"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 75
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  </TabItem>
+  <TabItem label="Python (pytest + mutmut)">
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "python",
+      "commands": {
+        "lint": "ruff check .",
+        "build": null,
+        "test": "pytest",
+        "coverage": "pytest --cov=src --cov-report=xml:coverage/coverage.xml",
+        "coverageFile": "coverage/coverage.xml",
+        "mutation": "mutmut run"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 70
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+> **Note on `mutmut`:** `mutmut` summary reports aggregate mutation kills across the whole module rather than per-hunk line numbers; Sealit evaluates the threshold and emits a `diffScopedUnsupported` warning so reviewers see the exact measurement scope.
+
+  </TabItem>
+  <TabItem label="Go (coverprofile + go-mutesting)">
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "go",
+      "commands": {
+        "lint": "go vet ./...",
+        "build": "go build ./...",
+        "test": "go test ./...",
+        "coverage": "go test -coverprofile=coverage/cover.out ./...",
+        "coverageFile": "coverage/cover.out",
+        "mutation": "go-mutesting ./..."
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 70
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  </TabItem>
+  <TabItem label="Rust (cargo-llvm-cov + cargo-mutants)">
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "rust",
+      "commands": {
+        "lint": "cargo clippy -- -D warnings",
+        "build": "cargo build",
+        "test": "cargo test",
+        "coverage": "cargo llvm-cov --lcov --output-path coverage/lcov.info",
+        "coverageFile": "coverage/lcov.info",
+        "mutation": "cargo mutants --output reports"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 75
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  </TabItem>
+  <TabItem label="Java (JaCoCo + PITest)">
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "root",
+      "path": ".",
+      "language": "java",
+      "commands": {
+        "lint": null,
+        "build": "mvn test-compile -B",
+        "test": "mvn test -B",
+        "coverage": "mvn test jacoco:report -B",
+        "coverageFile": "target/site/jacoco/jacoco.xml",
+        "mutation": "mvn test-compile org.pitest:pitest-maven:mutationCoverage -B"
+      },
+      "thresholds": {
+        "diffCoverage": 85,
+        "mutationScore": 70
+      }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  </TabItem>
+  <TabItem label="Monorepo (Polyglot)">
+
+```json
+{
+  "$schema": "https://sealit.dev/schemas/sealit-config.schema.json",
+  "version": "0.1.0",
+  "modules": [
+    {
+      "name": "web",
+      "path": "apps/web",
+      "language": "typescript",
+      "commands": {
+        "lint": "pnpm run lint",
+        "build": "pnpm run build",
+        "test": "pnpm test",
+        "coverage": "pnpm run test:coverage",
+        "coverageFile": "coverage/lcov.info",
+        "mutation": "../../node_modules/.bin/stryker run"
+      },
+      "thresholds": { "diffCoverage": 85, "mutationScore": 75 }
+    },
+    {
+      "name": "billing-worker",
+      "path": "services/billing",
+      "language": "go",
+      "commands": {
+        "lint": "go vet ./...",
+        "build": "go build ./...",
+        "test": "go test ./...",
+        "coverage": "go test -coverprofile=coverage/cover.out ./...",
+        "coverageFile": "coverage/cover.out",
+        "mutation": null
+      },
+      "thresholds": { "diffCoverage": 90, "mutationScore": null }
+    }
+  ],
+  "exemptions": []
+}
+```
+
+  </TabItem>
+</Tabs>
+
+## Workspace Monorepo Auto-Discovery
+
+When you run `sealit init`, Sealit automatically inspects your repository root for workspace definitions and generates a separate module entry for every member:
+
+- **JavaScript / TypeScript**: `package.json` `workspaces` (array or `{ packages: [...] }`) and `pnpm-workspace.yaml` — inheriting the root lockfile's package manager (`pnpm`, `yarn`, `bun`, or `npm`).
+- **Rust**: `Cargo.toml` `[workspace]` `members = [...]` (scoped strictly to the `[workspace]` table).
+- **Go**: `go.work` both `use ( ... )` blocks and single-line `use ./svc` directives.
+
+### Safety & Naming Guarantees
+- **Unique module names**: Colliding folder basenames (such as `apps/web` and `packages/web`) automatically receive distinct names (`web` and `packages-web`).
+- **Symlink & traversal safety**: Workspace expansion uses `lstatSync` (skipping symlinked member directories), ignores `!negated` and `..` patterns, and bounds glob depth and fanout.
+- **Diff-scoped execution**: During `sealit gate`, only modules with modified files in the current branch diff execute their test, coverage, and mutation steps — keeping large monorepos fast.
+
+## Unimported 0% File Enforcement
+
+Many coverage tools silently omit newly added files that were never imported by any test. Sealit cross-checks every changed source file in the Git diff against the parsed coverage report and scores any omitted file at **0%** — so an agent can never inflate diff coverage by leaving new files untested.
