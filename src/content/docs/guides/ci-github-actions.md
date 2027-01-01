@@ -1,7 +1,39 @@
 ---
 title: GitHub Actions CI
-description: Pre-install receipt verification, trusted base-branch engine extraction, branch protection, and tamper-safe Stryker caching on GitHub Actions.
+description: Start with one-line zero-config PR checks via fmatar/sealit-action@v1, or generate pre-install receipt verification with sealit ci-workflow.
 ---
+
+## Level 0 — Zero-Config PR Check (`fmatar/sealit-action@v1`)
+
+If you want changed-line coverage and mutation checks on every pull request **without** adding `.agent/sealit-config.json`, hooks, or signing keys to your repository, drop [`fmatar/sealit-action`](https://github.com/fmatar/sealit-action) into `.github/workflows/sealit-check.yml`:
+
+```yaml
+name: Sealit Check
+on: [pull_request]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: fmatar/sealit-action@v1
+        with:
+          fail-on: survived # or: none (sticky PR comment only)
+```
+
+- Updates **one sticky PR comment** in place (never spams duplicate comments) and writes `$GITHUB_STEP_SUMMARY`.
+- Exposes `mutation-score`, `coverage-pct`, `survived-count`, and `verdict` step outputs.
+- Scrubs `GITHUB_TOKEN` from child test processes and falls back cleanly to `$GITHUB_STEP_SUMMARY` on read-only external fork PRs.
+
+---
+
+## Level 3 — Pre-Install Signed Receipt Verification (`sealit-quality-gate.yml`)
 
 `sealit init` (and `sealit ci-workflow --provider github`) generates `.github/workflows/sealit-quality-gate.yml` hardened against PR tampering, fork spoofing, and secret exfiltration.
 

@@ -1,0 +1,24 @@
+name: Sealit Check
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Run Sealit Check
+        uses: fmatar/sealit-action@e1558ce8460a1065689cfc4f9cf109f42838e9b1 # v1
+        with:
+          fail-on: survived

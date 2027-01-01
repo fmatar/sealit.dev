@@ -14,7 +14,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const SITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SITE_ROOT = path.resolve(process.env.SEALIT_SITE_ROOT || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const IF_AVAILABLE = process.argv.includes('--if-available');
 
 function resolveKernelDir() {
@@ -69,10 +69,10 @@ function renderCliReference(kernelDir, version) {
 
   return `---
 title: CLI Reference (Under the Hood)
-description: Complete 24-command engine reference invoked automatically by Sealit's 6 agent skills and CI pipelines (v${version}).
+description: Complete 25-command engine reference for sealit check, agent skills, and CI pipelines (v${version}).
 ---
 
-> **Day-to-day tip:** Most engineers never run these commands manually — run \`npx --yes @sealit/cli init\` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [\`/sealit-flow\`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v${version}**).
+> **Start simple:** Run \`npx --yes @sealit/cli check\` (or \`uses: fmatar/sealit-action@v1\` in GitHub Actions) with zero setup. When you opt into full governance via \`npx --yes @sealit/cli init\`, drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [\`/sealit-flow\`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v${version}**).
 
 ## Full Command Reference
 
@@ -306,12 +306,12 @@ ${body}
 function buildLlmsEndpoints(version) {
   const llmsTxt = `# sealit (v${version})
 
-> Alignment and Proof Kernel for AI Coding Agents — Spec/ADR drift guard, diff coverage & mutation gate, and cryptographic SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
+> Catches when your AI coding agent fakes its tests — zero-config changed-line mutation & coverage PR check (fmatar/sealit-action@v1 and npx @sealit/cli check), scaling up to Spec/ADR drift guards and signed SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
 
 ## Getting Started
 
 - [Why Sealit?](https://sealit.dev/getting-started/why-sealit/): The AI coding trust gap and 4-layer defense model
-- [Quickstart](https://sealit.dev/getting-started/quickstart/): 60-second setup with \`npx @sealit/cli init\` (SSHSIG by default)
+- [Quickstart](https://sealit.dev/getting-started/quickstart/): 30-second zero-config setup with \`fmatar/sealit-action@v1\` or \`npx @sealit/cli check\`, plus \`npx @sealit/cli init\`
 - [Core Concepts](https://sealit.dev/getting-started/core-concepts/): The 4 invariants, alignment vs proof, and session lifecycle
 
 ## Guides
@@ -332,7 +332,7 @@ function buildLlmsEndpoints(version) {
 
 ## Reference & Security
 
-- [CLI Reference](https://sealit.dev/reference/cli/): All 24 commands, flags, exit codes, and environment variables
+- [CLI Reference](https://sealit.dev/reference/cli/): All 25 commands, flags, exit codes, and environment variables
 - [Configuration Schema](https://sealit.dev/reference/configuration/): \`.agent/sealit-config.json\` + JSON Schema at https://sealit.dev/schemas/sealit-config.schema.json
 - [Canonical Skills](https://sealit.dev/reference/skills/): Full text of the 6 portable agent skills
 - [Receipt & Ledger Format](https://sealit.dev/reference/receipt-and-ledger/): Per-record \`v0.2.0\` files, stale-branch squash \`treeDelta\`, legacy JSONL hash chain, and signed ADR/receipt payloads

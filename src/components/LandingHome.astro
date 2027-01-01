@@ -2,12 +2,28 @@
 import ReceiptInspector from './ReceiptInspector.astro';
 import AgentWorkflowDemo from './AgentWorkflowDemo.astro';
 import kernelMeta from '../generated/kernel-meta.json';
+
+const actionWorkflowSnippet = `name: Sealit Check
+on: [pull_request]
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: fmatar/sealit-action@v1
+        with:
+          fail-on: survived`;
 ---
 <div class="sealit-home not-content">
   <nav class="sealit-mobile-nav" aria-label="Quick navigation">
-    <a href="/getting-started/quickstart/">Docs</a>
+    <a href="/getting-started/quickstart/">Quickstart</a>
+    <a href="#go-further">Go Further</a>
     <a href="/guides/prompt-playbook/">Prompt Playbook</a>
-    <a href="/guides/sshsig-signing/">SSHSIG</a>
     <a href="/security/threat-model/">Security</a>
     <a href="/reference/cli/">CLI</a>
   </nav>
@@ -16,41 +32,74 @@ import kernelMeta from '../generated/kernel-meta.json';
     <div class="sealit-hero-copy">
       <div class="sealit-eyebrow">
         <a class="sealit-eyebrow-version" href="/security/changelog/">v{kernelMeta.version}</a>
-        <span>Prompt-First Agent Kernel &middot; Zero Dependencies</span>
+        <span>Zero-Config PR Check &middot; Zero Dependencies</span>
       </div>
       <h1 class="sealit-headline">
-        AI agents love saying <em>&ldquo;all tests pass.&rdquo;</em> Sealit makes them prove it before merge.
+        Sealit catches when your AI agent <em>fakes its tests.</em>
       </h1>
       <p class="sealit-lead">
-        Run <code>init</code> once, then live in <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, <strong>Codex</strong>, or <strong>Copilot</strong>. Drive delivery with <code>/sealit-flow</code> while Sealit enforces Spec/ADR alignment, diff coverage &amp; mutation gates, and OpenSSH <code>SSHSIG</code> receipts verified in CI <strong>before</strong> PR code ever runs.
+        AI coding agents routinely ship <code>100%</code> line coverage with zero real assertions. Add one GitHub Action to mutate only the lines a pull request changed and flag surviving bugs in a sticky PR comment &mdash; across <strong>JS/TS</strong>, <strong>Python</strong>, <strong>Go</strong>, <strong>Rust</strong>, and <strong>Java</strong> with zero setup.
       </p>
 
       <div class="sealit-two-step">
         <div class="sealit-install-bar">
-          <span class="sealit-install-cmd"><span class="step-tag">1. Once</span><span class="prompt">$</span>npx --yes @sealit/cli init</span>
-          <button class="sealit-copy-btn" type="button" data-copy="npx --yes @sealit/cli init">Copy</button>
+          <span class="sealit-install-cmd"><span class="step-tag">1. GitHub Action</span><span class="prompt">-</span>uses: fmatar/sealit-action@v1</span>
+          <button class="sealit-copy-btn" type="button" data-copy={actionWorkflowSnippet}>Copy YAML</button>
         </div>
         <div class="sealit-install-bar sealit-prompt-bar">
-          <span class="sealit-install-cmd"><span class="step-tag">2. Daily</span><span class="prompt">&rsaquo;</span>/sealit-flow Add rate limiting to POST /api/login</span>
-          <button class="sealit-copy-btn" type="button" data-copy="/sealit-flow Add rate limiting to POST /api/login">Copy</button>
+          <span class="sealit-install-cmd"><span class="step-tag">Or Local CLI</span><span class="prompt">$</span>npx --yes @sealit/cli check</span>
+          <button class="sealit-copy-btn" type="button" data-copy="npx --yes @sealit/cli check">Copy</button>
         </div>
       </div>
 
+      <p class="sealit-go-further-note">
+        <strong>Go further:</strong> ready for agent skills, spec/ADR drift guards, and human-signed merge receipts? Run <code>npx --yes @sealit/cli init</code> &middot; <a href="#go-further">See the 4-level adoption ladder &darr;</a>
+      </p>
+
       <div class="sealit-cta-row">
-        <a class="sealit-btn-primary" href="/getting-started/quickstart/">Get Started in 60s &rarr;</a>
-        <a class="sealit-btn-secondary" href="/guides/prompt-playbook/">Prompt Playbook</a>
-        <a class="sealit-btn-secondary" href="/security/threat-model/">Threat Model</a>
+        <a class="sealit-btn-primary" href="/getting-started/quickstart/">Add PR Check in 30s &rarr;</a>
+        <a class="sealit-btn-secondary" href="#go-further">Go Further (Levels 1&ndash;3)</a>
+        <a class="sealit-btn-secondary" href="https://github.com/fmatar/sealit-action">GitHub Action</a>
       </div>
 
       <div class="sealit-compat-strip" aria-label="Compatibility">
         <span><strong>0</strong> runtime deps</span>
-        <span><strong>6</strong> slash skills</span>
+        <span><strong>JS/TS</strong> &middot; Python &middot; Go &middot; Rust &middot; Java</span>
         <span><strong>Claude</strong> &middot; Antigravity &middot; Cursor &middot; Codex &middot; Copilot</span>
         <span><strong>GitHub &amp; GitLab</strong> CI</span>
       </div>
     </div>
 
     <ReceiptInspector />
+  </section>
+
+  <section class="sealit-section" id="go-further">
+    <div class="sealit-section-head">
+      <h2>Start with one PR check. Go further when ready.</h2>
+      <p>Adopt Sealit one level at a time — from a read-only GitHub Action to human-signed merge receipts verified before CI runs <code>npm ci</code>.</p>
+    </div>
+    <div class="sealit-ledger-grid">
+      <article class="sealit-ledger-item">
+        <div class="sealit-inv-id">Level 0 &middot; Check (Zero Config)</div>
+        <h3>Catch assertion-free tests on every PR</h3>
+        <p>Drop <code>uses: fmatar/sealit-action@v1</code> into GitHub Actions (or run <code>npx @sealit/cli check</code> locally). Mutates changed lines in a temp clone with zero repo files, hooks, or keys.</p>
+      </article>
+      <article class="sealit-ledger-item">
+        <div class="sealit-inv-id">Level 1 &middot; Agent Rules</div>
+        <h3>Skills for your AI coding harness</h3>
+        <p>Install the 6 portable skills (<code>npx skills add fmatar/sealit</code>) for <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, <strong>Codex</strong>, and <strong>Copilot</strong> without blocking local commits.</p>
+      </article>
+      <article class="sealit-ledger-item">
+        <div class="sealit-inv-id">Level 2 &middot; Drift Guard</div>
+        <h3>Specs, dependencies &amp; contracts stay aligned</h3>
+        <p>Hard-to-undo changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependencies, schemas, or layer rules require an approved decision record (ADR) before merge.</p>
+      </article>
+      <article class="sealit-ledger-item">
+        <div class="sealit-inv-id">Level 3 &middot; Signed Merge Proof</div>
+        <h3>Full governance in one command</h3>
+        <p>Run <code>npx --yes @sealit/cli init</code> + <code>/sealit-flow</code> for protected branches, two independent reviews, and OpenSSH <code>SSHSIG</code> merge receipts verified pre-install in CI.</p>
+      </article>
+    </div>
   </section>
 
   <section class="sealit-section">
@@ -128,7 +177,7 @@ import kernelMeta from '../generated/kernel-meta.json';
       <div class="sealit-dir-col">
         <h3>Start Here</h3>
         <ul>
-          <li><a href="/getting-started/quickstart/">Quickstart (60s)</a><span>One-time init + first <code>/sealit-flow</code></span></li>
+          <li><a href="/getting-started/quickstart/">Quickstart (30s)</a><span><code>sealit-action@v1</code> + <code>sealit init</code></span></li>
           <li><a href="/guides/prompt-playbook/">Prompt Playbook</a><span>Daily prompts &amp; the 4 human checkpoints</span></li>
           <li><a href="/getting-started/why-sealit/">Why Sealit?</a><span>The AI coding trust gap</span></li>
           <li><a href="/getting-started/core-concepts/">Core Concepts</a><span>The 4 invariants &amp; PR lifecycle</span></li>
@@ -148,7 +197,7 @@ import kernelMeta from '../generated/kernel-meta.json';
         <h3>Reference &amp; Security</h3>
         <ul>
           <li><a href="/security/threat-model/">Threat Model</a><span>Replay defense, signed ADRs &amp; trust anchors</span></li>
-          <li><a href="/reference/cli/">CLI Reference</a><span>All 24 commands under the hood</span></li>
+          <li><a href="/reference/cli/">CLI Reference</a><span>All 25 commands under the hood</span></li>
           <li><a href="/reference/configuration/">Configuration Schema</a><span>Live JSON Schema &amp; module options</span></li>
           <li><a href="/guides/clean-architecture-rings/">Layer Boundary Checks (Optional)</a><span>Optional JS/TS &amp; <code>tsconfig</code> layer boundary checks</span></li>
           <li><a href="/reference/receipt-and-ledger/">Receipt &amp; Ledger Format</a><span>Per-record <code>v0.2.0</code> schema &amp; signed ADRs</span></li>

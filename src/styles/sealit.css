@@ -298,7 +298,25 @@ starlight-tabs [role='tab'][aria-selected='true'] {
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
-  margin-bottom: 1.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.sealit-go-further-note {
+  font-size: 0.86rem;
+  line-height: 1.55;
+  color: var(--sealit-muted);
+  margin: 0 0 1.25rem;
+}
+
+.sealit-go-further-note a {
+  color: var(--sealit-seal);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sealit-go-further-note a:hover,
+.sealit-go-further-note a:focus-visible {
+  text-decoration: underline;
 }
 
 .sealit-install-bar {

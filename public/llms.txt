@@ -1,11 +1,11 @@
-# sealit (v0.2.1)
+# sealit (v0.3.0)
 
-> Alignment and Proof Kernel for AI Coding Agents — Spec/ADR drift guard, diff coverage & mutation gate, and cryptographic SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
+> Catches when your AI coding agent fakes its tests — zero-config changed-line mutation & coverage PR check (fmatar/sealit-action@v1 and npx @sealit/cli check), scaling up to Spec/ADR drift guards and signed SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
 
 ## Getting Started
 
 - [Why Sealit?](https://sealit.dev/getting-started/why-sealit/): The AI coding trust gap and 4-layer defense model
-- [Quickstart](https://sealit.dev/getting-started/quickstart/): 60-second setup with `npx @sealit/cli init` (SSHSIG by default)
+- [Quickstart](https://sealit.dev/getting-started/quickstart/): 30-second zero-config setup with `fmatar/sealit-action@v1` or `npx @sealit/cli check`, plus `npx @sealit/cli init`
 - [Core Concepts](https://sealit.dev/getting-started/core-concepts/): The 4 invariants, alignment vs proof, and session lifecycle
 
 ## Guides
@@ -26,7 +26,7 @@
 
 ## Reference & Security
 
-- [CLI Reference](https://sealit.dev/reference/cli/): All 24 commands, flags, exit codes, and environment variables
+- [CLI Reference](https://sealit.dev/reference/cli/): All 25 commands, flags, exit codes, and environment variables
 - [Configuration Schema](https://sealit.dev/reference/configuration/): `.agent/sealit-config.json` + JSON Schema at https://sealit.dev/schemas/sealit-config.schema.json
 - [Canonical Skills](https://sealit.dev/reference/skills/): Full text of the 6 portable agent skills
 - [Receipt & Ledger Format](https://sealit.dev/reference/receipt-and-ledger/): Per-record `v0.2.0` files, stale-branch squash `treeDelta`, legacy JSONL hash chain, and signed ADR/receipt payloads

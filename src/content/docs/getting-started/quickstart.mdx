@@ -1,17 +1,65 @@
 ---
-title: Quickstart (60s)
-description: Install Sealit once, then run everything from Claude Code, Antigravity, Cursor, Codex, or GitHub Copilot using /sealit-flow prompts.
+title: Quickstart (30s)
+description: Start in 30 seconds with fmatar/sealit-action@v1 or npx @sealit/cli check (zero config), then opt into full /sealit-flow governance when ready.
 ---
 
 import { Tabs, TabItem } from '@astrojs/starlight/components';
 
-Requires **Node.js `>= 22`** and **Git `>= 2.38`**.
+Requires **Node.js `>= 22`** and **Git `>= 2.38`** when running the CLI locally (the GitHub Action sets up Node automatically).
 
-You only run **one setup command once per repository**. After that, you stay in **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **GitHub Copilot** and drive every workflow with prompts.
+## Step 1 — Catch Fake AI Tests Today (Level 0, Zero Config)
 
-## Step 1 — One-Time Repository Setup
+Start without adding any config files, Git hooks, sessions, or signing keys to your repository:
 
-Run this once at the root of your repository (or ask your coding agent to run it for you):
+<Tabs>
+  <TabItem label="GitHub Action (Recommended)">
+
+Create `.github/workflows/sealit-check.yml`:
+
+```yaml
+name: Sealit Check
+on: [pull_request]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: fmatar/sealit-action@v1
+        with:
+          fail-on: survived # or: none (sticky PR comment only)
+```
+
+On every pull request, `fmatar/sealit-action@v1` mutates only the changed lines and maintains **one sticky PR comment** (plus `$GITHUB_STEP_SUMMARY`) naming each surviving mutant whose behavior no test actually checked.
+
+  </TabItem>
+  <TabItem label="Local CLI (Zero Setup)">
+
+Run on any Git branch across **JavaScript/TypeScript**, **Python**, **Go**, **Rust**, or **Java**:
+
+```bash
+npx --yes @sealit/cli check
+```
+
+Useful flags:
+- `--fail-on survived|coverage|any|none` (default `survived`)
+- `--format text|json|markdown`
+- `--budget 180` and `--max-mutants 60` (reports partial results cleanly if budget is reached)
+
+  </TabItem>
+</Tabs>
+
+---
+
+## Go Further — Full Agent Governance (`npx --yes @sealit/cli init`)
+
+When your team wants **agent skills**, **spec/dependency/contract drift guards**, **two independent reviews**, and **human-signed OpenSSH `SSHSIG` merge receipts** verified before CI runs `npm ci`, run `init` once at repository root:
 
 <Tabs>
   <TabItem label="GitHub Actions (Default)">

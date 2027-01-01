@@ -1,4 +1,4 @@
-# sealit — Complete Documentation (v0.2.1)
+# sealit — Complete Documentation (v0.3.0)
 
 Source: https://sealit.dev
 
@@ -45,16 +45,66 @@ Every command configured in `.agent/sealit-config.json` is parsed into an argume
 
 ---
 
-# Quickstart (60s)
+# Quickstart (30s)
 URL: https://sealit.dev/getting-started/quickstart/
 
-Requires **Node.js `>= 22`** and **Git `>= 2.38`**.
+Requires **Node.js `>= 22`** and **Git `>= 2.38`** when running the CLI locally (the GitHub Action sets up Node automatically).
 
-You only run **one setup command once per repository**. After that, you stay in **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **GitHub Copilot** and drive every workflow with prompts.
+## Step 1 — Catch Fake AI Tests Today (Level 0, Zero Config)
 
-## Step 1 — One-Time Repository Setup
+Start without adding any config files, Git hooks, sessions, or signing keys to your repository:
 
-Run this once at the root of your repository (or ask your coding agent to run it for you):
+
+  ### GitHub Action (Recommended)
+
+
+Create `.github/workflows/sealit-check.yml`:
+
+```yaml
+name: Sealit Check
+on: [pull_request]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: fmatar/sealit-action@v1
+        with:
+          fail-on: survived # or: none (sticky PR comment only)
+```
+
+On every pull request, `fmatar/sealit-action@v1` mutates only the changed lines and maintains **one sticky PR comment** (plus `$GITHUB_STEP_SUMMARY`) naming each surviving mutant whose behavior no test actually checked.
+
+  
+  ### Local CLI (Zero Setup)
+
+
+Run on any Git branch across **JavaScript/TypeScript**, **Python**, **Go**, **Rust**, or **Java**:
+
+```bash
+npx --yes @sealit/cli check
+```
+
+Useful flags:
+- `--fail-on survived|coverage|any|none` (default `survived`)
+- `--format text|json|markdown`
+- `--budget 180` and `--max-mutants 60` (reports partial results cleanly if budget is reached)
+
+  
+
+
+---
+
+## Go Further — Full Agent Governance (`npx --yes @sealit/cli init`)
+
+When your team wants **agent skills**, **spec/dependency/contract drift guards**, **two independent reviews**, and **human-signed OpenSSH `SSHSIG` merge receipts** verified before CI runs `npm ci`, run `init` once at repository root:
 
 
   ### GitHub Actions (Default)
@@ -308,6 +358,38 @@ See the full text of all 6 skills in [Canonical Skills Reference](/reference/ski
 
 # GitHub Actions CI
 URL: https://sealit.dev/guides/ci-github-actions/
+
+## Level 0 — Zero-Config PR Check (`fmatar/sealit-action@v1`)
+
+If you want changed-line coverage and mutation checks on every pull request **without** adding `.agent/sealit-config.json`, hooks, or signing keys to your repository, drop [`fmatar/sealit-action`](https://github.com/fmatar/sealit-action) into `.github/workflows/sealit-check.yml`:
+
+```yaml
+name: Sealit Check
+on: [pull_request]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: fmatar/sealit-action@v1
+        with:
+          fail-on: survived # or: none (sticky PR comment only)
+```
+
+- Updates **one sticky PR comment** in place (never spams duplicate comments) and writes `$GITHUB_STEP_SUMMARY`.
+- Exposes `mutation-score`, `coverage-pct`, `survived-count`, and `verdict` step outputs.
+- Scrubs `GITHUB_TOKEN` from child test processes and falls back cleanly to `$GITHUB_STEP_SUMMARY` on read-only external fork PRs.
+
+---
+
+## Level 3 — Pre-Install Signed Receipt Verification (`sealit-quality-gate.yml`)
 
 `sealit init` (and `sealit ci-workflow --provider github`) generates `.github/workflows/sealit-quality-gate.yml` hardened against PR tampering, fork spoofing, and secret exfiltration.
 
@@ -1191,22 +1273,25 @@ See the [Archlens repository](https://github.com/fmatar/archlens) for full MCP s
 # CLI Reference (Under the Hood)
 URL: https://sealit.dev/reference/cli/
 
-> **Day-to-day tip:** Most engineers never run these commands manually — run `npx --yes @sealit/cli init` once, then drive everything from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents the deterministic engine commands your agent's skills and CI pipelines invoke under the hood (**v0.2.1**).
+> **Start simple:** Run `npx --yes @sealit/cli check` (or `uses: fmatar/sealit-action@v1` in GitHub Actions) with zero setup. When you opt into full governance via `npx --yes @sealit/cli init`, drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v0.3.0**).
 
 ## Full Command Reference
 
 ```text
-Sealit Alignment + Proof Kernel v0.2.1
+Sealit v0.3.0 — catches when your AI agent fakes its tests
 
 Usage:
   sealit <command> [flags] [--json] [--verbose]
 
+Quick Check (zero config):
+  check [--base <ref>] [--format text|json|markdown] [--mutation auto|on|off] [--budget <seconds>] [--max-mutants <n>] [--fail-on survived|coverage|any|none]
+
 Onboarding & Health:
   init [--agents antigravity,claude,cursor,codex,copilot] [--sshsig] [--ssh-key <pub>] [--hmac] [--global] [--yes] [--force]
-  upgrade [--create-adr] [--force]                      Upgrade vendored kernel, skills & workflow and draft ADR
+  upgrade [--create-adr] [--force]                      Upgrade vendored engine, skills & workflow and draft ADR
   doctor [--fix]                                        Verify Node >=22, config, hooks, key & skills
   config check                                          Validate .agent/sealit-config.json
-  hooks install                                         Install/chain 4-layer Git hooks
+  hooks install                                         Install/chain Git hooks
   protect [branches...] [--approvals <n>] [--strict] [--no-admins]  Configure GitHub branch protection & hooks
   ci-workflow [--provider github|gitlab] [--force]      Generate/upgrade GitHub Actions or GitLab CI gate
   skill-audit                                           Audit canonical skills in .agent/skills/
@@ -1215,19 +1300,19 @@ Branch & Alignment:
   begin [--issue <id>] [--title "<desc>"] [--type <feat|fix|hotfix|chore|docs|refactor>] [--branch <name>] [--base <branch>] [--checkout] [--worktree <dir>]
   fork-pr <pr-number> [--remote <name>] [--branch <name>] [--provider github|gitlab] [--checkout]  Import fork PR into same-repo session
   status                                                Show active session, diff mode & gate readiness
-  drift [--base <branch>] [--ticket <id>]               Verify spec, dependency, contract & ring alignment
+  drift [--base <branch>] [--ticket <id>]               Verify spec, dependency, contract & layer rule alignment
   adr <create|list|decide|index> [flags]                Manage Architecture Decision Records in docs/adr/
 
-Verification & Cryptographic Receipt:
+Verification & Merge Receipt:
   test [--affected-only]                                Run configured or diff-affected unit tests
   coverage                                              Measure diff line coverage against threshold
   mutation [--full] [--force] [--no-cache]              Run diff-scoped or full mutation check
   exemption <add|list> [--mutant <id> --file <p> --reason "<why>"]
-  gate [--no-cache] [--force-mutation] [--online]       Single verification path -> writes lastGate record
+  gate [--no-cache] [--force-mutation] [--online]       Single verification gate -> writes lastGate record
   review <plan|record|pr-body> [--verdict <approve|request-changes>] [--reviewer <id>] [--notes "<txt>"] [--commit] [--pr <n>]
   pr-body [--base <branch>]                             Generate PR summary, measured proof & merge danger
-  receipt [--docs-only] [--commit]                      Sign HEAD + treeSha + specHash Stage 7 receipt
-  verify [--sha <sha>] [--branch <name>] [--chain-only] Verify audit records & signed merge receipt
+  receipt [--docs-only] [--commit]                      Sign HEAD + treeSha + specHash merge receipt
+  verify [--sha <sha>] [--branch <name>] [--chain-only] Verify audit history & signed merge receipt
   audit <verify|reindex|checkpoint|migrate|merge-driver> [--base <branch>] [--keep <n>] [--write]  Manage audit store
   end [--issue <id>]                                    Close active session after merge
 ```
@@ -1564,16 +1649,16 @@ URL: https://sealit.dev/reference/skills/
 
 | Skill | Purpose |
 | :--- | :--- |
-| `/sealit` | 1:1 /sealit CLI router: init, upgrade, doctor, config, hooks, protect, ci-workflow, begin, fork-pr, status, drift, adr, test, coverage, mutation, gate, review, pr-body, receipt, verify, audit, end. |
+| `/sealit` | 1:1 /sealit CLI router: check, init, upgrade, doctor, config, hooks, protect, ci-workflow, begin, fork-pr, status, drift, adr, test, coverage, mutation, gate, review, pr-body, receipt, verify, audit, end. |
 | `/sealit-spec` | Use when clarifying ambiguous requirements, sharpening domain vocabulary in GLOSSARY.md, or authoring PRODUCT.md and docs/specs/ contracts before coding. |
 | `/sealit-adr` | Use when changing PRODUCT.md, docs/specs/, .archlens/policy.json, dependencies, schemas, or API contracts, weighing hard-to-reverse trade-offs, or resolving sealit drift. |
 | `/sealit-tdd` | Use when implementing features, diagnosing bugs, writing tests, or verifying diff coverage and mutation kill thresholds against sealit-config.json. |
-| `/sealit-gate` | Use when running 2-axis cold code review on a branch or PR, executing sealit gate, signing an SSHSIG or HMAC-SHA256 merge receipt, or generating PR evidence. |
+| `/sealit-gate` | Use when running two independent reviews (spec and security) on a branch or PR, executing sealit gate, signing an SSHSIG or HMAC-SHA256 merge receipt, or generating PR evidence. |
 | `/sealit-flow` | Use when delivering a feature, bug fix, or wide refactor end-to-end across vertical slices, branch/worktree sessions, TDD, gate verification, and signed PR receipt. |
 
 ## `/sealit`
 
-1:1 /sealit CLI router: init, upgrade, doctor, config, hooks, protect, ci-workflow, begin, fork-pr, status, drift, adr, test, coverage, mutation, gate, review, pr-body, receipt, verify, audit, end.
+1:1 /sealit CLI router: check, init, upgrade, doctor, config, hooks, protect, ci-workflow, begin, fork-pr, status, drift, adr, test, coverage, mutation, gate, review, pr-body, receipt, verify, audit, end.
 
 <details>
 <summary>View full <code>.agent/skills/sealit/SKILL.md</code></summary>
@@ -1582,15 +1667,16 @@ URL: https://sealit.dev/reference/skills/
 - **Use when** the user explicitly invokes `/sealit <command> [args]` for a single CLI operation.
 - **Not for** autonomous multi-step feature or bug delivery across a branch and PR (call the `sealit-flow` skill instead).
 
-## Kernel check
+## Engine check
 Check whether `.agent/sealit-config.json` exists in the repository:
 - **Present**: run the mapped `node .agent/scripts/sealit-engine.mjs <command>` line below.
-- **Absent**: `/sealit init [flags]` and `/sealit doctor` execute via `npx --yes @sealit/cli <init|doctor> [flags]`; any other subcommand stops and offers `/sealit init` to initialize the Proof Kernel in this repository.
+- **Absent**: `/sealit check [flags]`, `/sealit init [flags]`, and `/sealit doctor` execute via `npx --yes @sealit/cli <check|init|doctor> [flags]`; any other subcommand stops and offers `/sealit init` to set up the Sealit engine in this repository.
 
 ## Command Mapping (`1:1` to `sealit-engine.mjs`)
 
 | Chat Command | CLI Execution |
 | :--- | :--- |
+| `/sealit check [flags]` | `node .agent/scripts/sealit-engine.mjs check [--base <ref>] [--format text\|json\|markdown] [--mutation auto\|on\|off] [--budget <s>] [--max-mutants <n>] [--fail-on survived\|coverage\|any\|none]` |
 | `/sealit init [flags]` | `node .agent/scripts/sealit-engine.mjs init [--sshsig] [--ssh-key <pub>] [--hmac] [flags]` |
 | `/sealit upgrade [flags]` | `node .agent/scripts/sealit-engine.mjs upgrade [--force] [--no-adr]` |
 | `/sealit doctor` | `node .agent/scripts/sealit-engine.mjs doctor` |
@@ -1641,10 +1727,10 @@ Use when clarifying ambiguous requirements, sharpening domain vocabulary in GLOS
 - **Use when** initializing `PRODUCT.md` (`INV-XX`, `CAP-XX`), refining `GLOSSARY.md`, or authoring/updating `docs/specs/cap-XX-*.md`, `docs/PRD.md`, or `docs/SRS.md` so human and agent align before implementation.
 - **Not for** coding an already-agreed spec (use `sealit-flow`) or approving drift ADRs (use `sealit-adr`).
 
-## Kernel check
+## Engine check
 Check for `.agent/sealit-config.json`:
 - **Present**: run `node .agent/scripts/sealit-engine.mjs drift` in Step 3 and resolve `CONSTITUTION_OR_SPEC_DRIFT` via `sealit-adr`.
-- **Absent** (skills installed standalone without the kernel): author `GLOSSARY.md`, `PRODUCT.md`, and `docs/specs/cap-XX-*.md` directly using the repository's own Markdown conventions without running `sealit-engine.mjs`. Never report drift as mechanically verified by the kernel; mention `/sealit init` once if the user wants mechanical drift enforcement.
+- **Absent** (skills installed standalone without the engine): author `GLOSSARY.md`, `PRODUCT.md`, and `docs/specs/cap-XX-*.md` directly using the repository's own Markdown conventions without running `sealit-engine.mjs`. Never report drift as mechanically verified by the engine; mention `/sealit init` once if the user wants mechanical drift enforcement.
 
 ## Discovery & Design Discipline
 1. **Explore the Repo Before Asking**: Read `PRODUCT.md`, `GLOSSARY.md` (if present), `docs/specs/`, `docs/adr/`, and `.archlens/policy.json` (when present) first. Never ask the human a question the codebase already answers.
@@ -1685,16 +1771,16 @@ Use when changing PRODUCT.md, docs/specs/, .archlens/policy.json, dependencies, 
 
 ## When to use / When NOT to use
 - **Use when** `sealit drift` reports undeclared drift, before modifying `PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*.md`, `.archlens/policy.json`, gate policy files, structural manifest dependencies (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`), DB schemas, or OpenAPI/GraphQL/Protobuf contracts, or when locking a non-obvious architectural trade-off.
-- **Not for** easily reversible internal refactors within existing ring boundaries or non-structural `package.json` metadata edits (`version`, unrelated `scripts`, `files`).
+- **Not for** easily reversible internal refactors within existing layer boundaries or non-structural `package.json` metadata edits (`version`, unrelated `scripts`, `files`).
 
-## Kernel check
+## Engine check
 Check for `.agent/sealit-config.json`:
 - **Present**: use the `node .agent/scripts/sealit-engine.mjs drift` and `adr` commands below.
-- **Absent** (skills installed standalone without the kernel): author a MADR file at `docs/adr/NNNN-slug.md` comparing options, trade-offs, and reversal criteria, and wait for explicit human sign-off before marking it accepted. Never report drift or ring checks as measured by the kernel; mention `/sealit init` once if mechanical enforcement is desired.
+- **Absent** (skills installed standalone without the engine): author a MADR file at `docs/adr/NNNN-slug.md` comparing options, trade-offs, and reversal criteria, and wait for explicit human sign-off before marking it accepted. Never report drift or layer checks as measured by the engine; mention `/sealit init` once if mechanical enforcement is desired.
 
 ## When to Proactively Offer an ADR (Beyond Mandatory Drift Triggers)
 Offer an ADR during design or refactoring only when **all three** hold:
-1. **Hard to reverse (`One-Way` door)**: Changing course later carries real migration or lock-in cost.
+1. **Hard-to-undo change (`One-Way` door)**: Changing course later carries real migration or lock-in cost.
 2. **Surprising without context**: A future engineer reading the code would wonder why the obvious path was not taken.
 3. **Genuine trade-off**: Credible alternatives were rejected for non-obvious reasons worth preserving.
 
@@ -1733,7 +1819,7 @@ node .agent/scripts/sealit-engine.mjs adr decide \
 - Running `adr decide --status approve` on any ADR (`pending_approval` and `proposed` ADRs require explicit human sign-off).
 
 ## Done when
-When `.agent/sealit-config.json` is present, `node .agent/scripts/sealit-engine.mjs drift` exits `0` with `0` unapproved ADRs and `0` Concentric Ring violations (standalone mode: the human has signed off on the MADR file).
+When `.agent/sealit-config.json` is present, `node .agent/scripts/sealit-engine.mjs drift` exits `0` with `0` unapproved ADRs and `0` layer rule violations (standalone mode: the human has signed off on the MADR file).
 
 </details>
 
@@ -1748,10 +1834,10 @@ Use when implementing features, diagnosing bugs, writing tests, or verifying dif
 - **Use when** building vertical slices or fixing bugs via Red-Green TDD, diagnosing regressions, or measuring diff line coverage and diff-scoped mutation scores.
 - **Not for** pure Markdown documentation edits (`docs-only` mode).
 
-## Kernel check
+## Engine check
 Check for `.agent/sealit-config.json`:
 - **Present**: run the `node .agent/scripts/sealit-engine.mjs` verification commands below against configured thresholds.
-- **Absent** (skills installed standalone without the kernel): follow the Vertical TDD and Bug Diagnosis loops using the repository's own test and coverage commands (`npm test`, `pytest`, `cargo test`, `go test`, etc.). Never report diff coverage or mutation scores as measured by the kernel; mention `/sealit init` once if mechanical thresholds are desired.
+- **Absent** (skills installed standalone without the engine): follow the Vertical TDD and Bug Diagnosis loops using the repository's own test and coverage commands (`npm test`, `pytest`, `cargo test`, `go test`, etc.). Never report diff coverage or mutation scores as measured by the engine unless actually executed; mention `/sealit init` once if mechanical thresholds are desired.
 
 ## Vertical TDD Discipline
 1. **One Vertical Tracer Bullet at a Time (Ban Horizontal Slicing)**: Never write all tests in bulk before writing all production code. Execute **one behavior test at the public module seam -> watch it fail for the expected reason -> write the minimal code to pass -> repeat**, letting each cycle inform the next while respecting module layer boundaries (and `.archlens/policy.json` when present).
@@ -1775,8 +1861,9 @@ node .agent/scripts/sealit-engine.mjs test --affected-only
 # 2. Measure fresh diff line coverage against thresholds.diffCoverage
 node .agent/scripts/sealit-engine.mjs coverage
 
-# 3. Measure diff-scoped (or --full / --no-cache) mutation kills against thresholds.mutationScore
+# 3. Measure diff-scoped (or --full / --no-cache) mutation kills, or run advisory zero-config check
 node .agent/scripts/sealit-engine.mjs mutation
+node .agent/scripts/sealit-engine.mjs check --fail-on survived
 ```
 
 ## Confirm with user before
@@ -1789,22 +1876,22 @@ All unit and regression tests pass deterministically at public seams, and config
 
 ## `/sealit-gate`
 
-Use when running 2-axis cold code review on a branch or PR, executing sealit gate, signing an SSHSIG or HMAC-SHA256 merge receipt, or generating PR evidence.
+Use when running two independent reviews (spec and security) on a branch or PR, executing sealit gate, signing an SSHSIG or HMAC-SHA256 merge receipt, or generating PR evidence.
 
 <details>
 <summary>View full <code>.agent/skills/sealit-gate/SKILL.md</code></summary>
 
 ## When to use / When NOT to use
-- **Use when** auditing a branch diff along Spec Fidelity and Architecture/Security axes, executing `sealit gate`, signing the `HEAD`-bound merge receipt in `docs/AUDIT_CHAIN.jsonl`, and generating structured PR proof.
+- **Use when** auditing a branch diff with two independent reviews (spec and security), executing `sealit gate`, signing the `HEAD`-bound merge receipt in `docs/audit/records/`, and generating structured PR proof.
 - **Not for** writing initial feature slices (use `sealit-tdd` or `sealit-flow`).
 
-## Kernel check
-Check for `.agent/sealit-config.json` first. Without it, **stop**: `sealit gate`, merge receipts, and `sealit verify` require the Proof Kernel—never simulate or claim a passed gate or receipt without it, and offer to run `/sealit init`.
+## Engine check
+Check for `.agent/sealit-config.json` first. Without it, **stop**: `sealit gate`, merge receipts, and `sealit verify` require the Sealit engine—never simulate or claim a passed gate or receipt without it, and offer `/sealit check` (zero-config check) or `/sealit init`.
 
-## Why Two Orthogonal Cold Axes
+## Why Two Independent Reviews
 `sealit review plan` emits two independent subagent briefs backed by repo context pointers (`PRODUCT.md`, `docs/specs/*`, `docs/adr/*`, `GLOSSARY.md`, `CONTRIBUTING.md`, session ticket):
 1. **Spec Fidelity & Peer Reviewer**: Checks missing/partial spec requirements, unrequested scope creep, and public-seam TDD quality.
-2. **Architecture & Security Reviewer**: Checks layer boundary rules (including `.archlens/policy.json` when present), fail-closed security, shell-free argv execution, documented repo standards, and deep-module vs. Fowler code-smell heuristics (`Feature Envy`, `Shotgun Surgery`, `Divergent Change`, `Primitive Obsession`, `Speculative Generality`).
+2. **Architecture & Security Reviewer**: Checks layer rules (including `.archlens/policy.json` when present), fail-closed security, shell-free argv execution, documented repo standards, and deep-module vs. Fowler code-smell heuristics (`Feature Envy`, `Shotgun Surgery`, `Divergent Change`, `Primitive Obsession`, `Speculative Generality`).
 
 Run both reviewers in parallel with fresh contexts and **keep their findings separate** so clean code style never masks a spec miss (and vice versa). Hard standard/layer/security/spec breaches are blockers; code smells are judgement calls for targeted refactoring.
 
@@ -1840,7 +1927,7 @@ Run both reviewers in parallel with fresh contexts and **keep their findings sep
 - Dismissing any security, architectural, or spec-fidelity blocker, or recording an approving merge receipt when required by repo policy.
 
 ## Done when
-Both review axes report `0` blockers, `sealit gate --no-cache` exits `0`, `docs/AUDIT_CHAIN.jsonl` is committed with a valid `GATE-RECEIPT-*`, `sealit verify` exits `0`, and `sealit pr-body` summarizes proof and merge danger.
+Both review axes report `0` blockers, `sealit gate --no-cache` exits `0`, a valid signed merge receipt (`GATE-RECEIPT-*`) is committed under `docs/audit/records/` (or legacy `docs/AUDIT_CHAIN.jsonl`), `sealit verify` exits `0`, and `sealit pr-body` summarizes proof and merge danger.
 
 </details>
 
@@ -1852,11 +1939,11 @@ Use when delivering a feature, bug fix, or wide refactor end-to-end across verti
 <summary>View full <code>.agent/skills/sealit-flow/SKILL.md</code></summary>
 
 ## When to use / When NOT to use
-- **Use when** delivering a code or documentation change from branch setup (`begin`) through alignment, vertical-slice TDD, 2-axis review, `gate`, signed merge receipt, PR, and `end`.
-- **Not for** read-only status checks or standalone greenfield discovery (`sealit-spec`).
+- **Use when** delivering a code or documentation change from branch setup (`begin`) through alignment, vertical-slice TDD, two independent reviews (spec and security), `gate`, signed merge receipt, PR, and `end`.
+- **Not for** read-only status checks (`sealit check` / `status`) or standalone greenfield discovery (`sealit-spec`).
 
-## Kernel check
-Check for `.agent/sealit-config.json` first. Without it, **stop**: governed branch sessions, `sealit gate`, merge receipts, and `sealit verify` require the Proof Kernel—offer to run `/sealit init` (or use `sealit-spec` / `sealit-tdd` directly for standalone un-gated work).
+## Engine check
+Check for `.agent/sealit-config.json` first. Without it, **stop**: governed branch sessions, `sealit gate`, merge receipts, and `sealit verify` require the Sealit engine—offer `/sealit init` (or use `sealit-spec` / `sealit-tdd` directly for standalone un-gated work).
 
 ## Core Invariants & Slicing Strategy
 1. **Protected-Branch Git Flow**: Never commit, merge, or push directly to `main` or `develop`. Feature/fix/chore PRs target `develop` (or `main` on trunk-only repos without `develop`); PRs targeting `main` originate exclusively from `develop` when `develop` exists.
@@ -1878,7 +1965,7 @@ node .agent/scripts/sealit-engine.mjs begin --issue <id> --title "<short-desc>" 
 node .agent/scripts/sealit-engine.mjs drift
 node .agent/scripts/sealit-engine.mjs test --affected-only
 
-# 3. Run 2-axis cold review, commit any refactors, run single gate & seal receipt atomically on clean HEAD (sealit-gate)
+# 3. Run two independent reviews, commit any refactors, run single gate & seal merge receipt atomically on clean HEAD (sealit-gate)
 node .agent/scripts/sealit-engine.mjs gate --no-cache
 # (docs-only: node .agent/scripts/sealit-engine.mjs receipt --docs-only --commit)
 # (code mode: run sealit-gate review plan -> review record --verdict approve --commit)
@@ -1908,6 +1995,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.3.0] - 2026-12-31
+
+### Added
+- **Zero-Config `sealit check` CLI Command (`measure.mjs`, `stack.mjs`, `parsers.mjs`, `cli-format.mjs`, `sealit-engine.mjs`, `ADR-20261231-1baff8`, `ADR-20261231-463d17`)**: Added `sealit check [--base <ref>] [--format text|json|markdown] [--mutation auto|on|off] [--budget <seconds>] [--max-mutants <n>] [--fail-on survived|coverage|any|none]`, a read-only changed-line coverage and mutation checker requiring zero config, session, hooks, or signing keys. Runs inside an isolated temporary workspace copy (preserving clean `git status`), supports zero-setup JS/TS, Python (with zero-dependency stdlib `trace` + `ast` LCOV fallback), and Go repositories via built-in diff-line source mutation when no external mutator is configured, reports partial results when time (`180`s) or mutant (`60`) budgets are reached, and streams JSON/Markdown/text reports to `stdout` for `fmatar/sealit-action@v1`.
+- **Uncovered Line & Surviving Mutant Coordinate Extraction (`parsers.mjs`)**: `parseCoverageReport` now surfaces per-file `uncovered` line arrays, and `parseMutationReport` extracts `survivedMutants` (`{ file, line, mutator, replacement }`) across Stryker, PITest, `cargo-mutants`, and `go-mutesting`.
+
+### Changed
+- **Plain-Language CLI & Skill Display + Concise README (`cli-format.mjs`, `guard.mjs`, `.agent/skills/*`, `README.md`, `docs/demo.svg`, `ADR-20261231-c98050`)**: Applied plain-language display terms (`merge receipt`, `layer rules`, `audit history`, `hard-to-undo` / `easy-to-undo change`, `two independent reviews`, `Sealit engine`) across CLI output, PR summaries, and all 6 canonical skills while preserving all stored JSON schemas and event names, and rewrote `README.md` (`<= 120` lines) around `fmatar/sealit-action@v1` and `sealit check`.
+- **3-vCPU macOS CI Shard-Timeout Hardening (`tests/unit/stryker-runner.test.mjs`, `.github/workflows/cross-platform-tests.yml`)**: Wired `AbortSignal` child termination and explicit `process.exit(0)` on `runParityShard` with CPU-bounded shard counts and `timeout-minutes: 20` in `cross-platform-tests.yml`.
 
 ## [0.2.1] - 2026-12-31
 
@@ -2109,7 +2206,12 @@ Open-source Alignment and Proof Kernel for AI coding agents (`Antigravity`, `Cla
 | ADR-035 | Multi-OS CI Matrix, SSHSIG Init, Monorepo Discovery, Parallel Mutation Shards, GitLab CI, and Audit Checkpoints | `architectural` | `accepted` | L-25 | None |
 | ADR-036 | Audit Remediation: Locked Checkpoints, Fail-Closed LCOV, Recursive Workspaces, Atomic Review & Hardened Windows CI | `architectural` | `accepted` | L-26 | None |
 | ADR-037 | Standalone OSS Hardening: Signed ADRs, Per-Record Audit Store, Stale-Branch Squash Verifier, Path Aliases, and SHA-Pinned Adoption | `architectural` | `accepted` | L-31 | CAP-01, CAP-03, CAP-05, CAP-06 |
+| ADR-20261231-1baff8 | sealit check command: zero-config diff coverage and mutation contract | `contract` | `accepted` | L-37 | None |
+| ADR-20261231-463d17 | Phase 1 v0.3.0 engine implementation, plain-language CLI display, and sealit-action execution model | `architectural` | `accepted` | L-37 | None |
 | ADR-20261231-52d9c4 | v0.2.1 Supply-Chain Remediation, Lockfile-Hashed Stryker CI Cache, Docs Release Dispatch, and Per-Record Audit Migration | `architectural` | `accepted` | L-34 | CAP-04, CAP-05 |
+| ADR-20261231-c98050 | Adoption ladder: lead with sealit check and make branch guards and signed receipts a Level 3 opt-in | `product` | `accepted` | L-36 | None |
+| ADR-20261231-dc46d3 | Kernel boundary: keep the 19-file zero-dependency engine fixed and ship companions as separate packages | `architectural` | `accepted` | L-36 | None |
+| ADR-20270101-718fd8 | Dogfood fmatar/sealit-action Sticky PR Check Workflow | `architectural` | `accepted` | L-38 | None |
 
 
 ---
@@ -2202,9 +2304,11 @@ URL: https://sealit.dev/security/specs/cap-04-single-path-measured-gate/
 3. **Polyglot Diff-Scoped Mutation, Hardened XML Parsing & Stable Exemptions (`ADR-021`, `ADR-028`, `ADR-030`, `ADR-033`)**: `buildMutationPlan` computes changed-hunk `file:start-end` targets across all ecosystems (expanding files promoted from non-source/test/doc paths via `git mv` to full-file scope). `parseMutationReport` matches multi-line mutant spans, handles real `go-mutesting` file output (with stable `GoMutant@line:col#hash` exemptions) and `mutmut results` summaries (flagging `diffScopedUnsupported: true` + warning under diff-scoped `targets` because `mutmut` summaries lack line coordinates), tracks `Ignored` (`// Stryker disable`) and coordinate-less unmatched mutants (failing closed instead of skipping as `diff-zero-mutants`), and rejects non-threshold runner crashes. Coverage parsers handle XML self-closing `<sourcefile/>`/`<class/>` tags, XML comments, BOMs, Windows case-insensitive paths, TypeScript `.d.ts`/`export interface` declarations, and comment-only diffs without unfair `repoLineCoverage` fallback.
 4. **Diff Secret Scanning (`ADR-033`)**: Added diff lines inside hunks (including lines starting with `++`) are scanned against high-confidence credential patterns (`ghp_`, `github_pat_`, `AKIA`, `sk_live_`, OpenAI/Anthropic keys, PEM private keys, Slack tokens, `SEALIT_RECEIPT_KEY`) and committed `.agent/.receipt-key`/`.env` files are rejected before passing the gate or `pre-push`.
 5. **Two-Axis Pointer Review & PR Evidence (`buildReviewPlan` & `buildPrSummary`)**: In `code` mode, `buildReviewPlan` always emits two orthogonal cold reviewer briefs backed by repo context pointers (`PRODUCT.md`, `docs/specs/*`, `docs/adr/*`, `GLOSSARY.md`, `CONTRIBUTING.md`, session `issueId`) and sets `diffTruncated: true` with direct `git diff` guidance when the diff exceeds `32kB`: **Spec Fidelity & Peer Reviewer** and **Architecture & Security Reviewer**. `recordReviewVerdict` validates and issues the Stage 7 receipt before persisting `session.peerReview` on `approve` so failed issuance never leaves a stale approval in session state. `buildPrSummary` (`sealit pr-body`) emits compact changed-module structure, measured gate proof, and mechanical `One-Way` vs. `Two-Way` merge-danger classification.
+6. **Zero-Config Advisory Diff Check (`sealit check` / `runCheck`)**: `sealit check [--base <ref>] [--format text|json|markdown] [--mutation auto|on|off] [--budget <seconds>] [--max-mutants <n>] [--fail-on survived|coverage|any|none]` executes changed-line coverage and changed-line mutation checks without requiring `.agent/sealit-config.json`, an active session, Git hooks, or signing keys, and without dirtying repository files or `git status` (executing temporary coverage and mutation runs inside an isolated temporary workspace copy). When `.agent/sealit-config.json` is absent, `runCheck` builds an in-memory configuration via `generateConfig` and falls back to built-in shell-free diff-line source mutation when no external mutation runner is configured. Time (`--budget`, default `180`s) and mutant (`--max-mutants`, default `60`) budgets report partial results with `mutation.budgetExhausted: true` instead of crashing. Outputs structured `{ base, head, coverage: { pct, uncovered }, mutation: { score, measured, survived, budgetExhausted }, verdict, reasons }` JSON, human-readable Markdown explaining surviving mutants, or concise terminal text, with exit status controlled by `--fail-on` (default `survived`). `sealit check` never writes `session.lastGate` or issues a merge receipt.
 
 ## 3. Outputs & Acceptance Criteria
 - `sealit gate` exits `0` only when drift, ring boundaries, secret scan, lint, build, tests, diff coverage, and diff mutation all pass.
+- `sealit check` runs with zero repository setup across JavaScript/TypeScript, Python, and Go diffs, preserves clean `git status`, honors `--budget`, `--max-mutants`, `--mutation`, `--format`, and `--fail-on`, and writes report output to `stdout` on both `pass` (`exit 0`) and `fail` (`exit 1`) verdicts while returning `exit 2` on `stderr` for invalid flags.
 
 
 ---
