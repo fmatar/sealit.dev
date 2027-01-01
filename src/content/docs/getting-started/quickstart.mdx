@@ -57,34 +57,46 @@ Useful flags:
 
 ---
 
-## Go Further — Full Agent Governance (`npx --yes @sealit/cli init`)
+## Go Further — The 4-Level Adoption Ladder (`npx --yes @sealit/cli init`)
 
-When your team wants **agent skills**, **spec/dependency/contract drift guards**, **two independent reviews**, and **human-signed OpenSSH `SSHSIG` merge receipts** verified before CI runs `npm ci`, run `init` once at repository root:
+Adopt Sealit incrementally and step up (or cleanly remove every managed file with `npx @sealit/cli uninstall`) anytime:
+
+| Level | Flag | What It Enables |
+| :--- | :--- | :--- |
+| **Level 0** | `--level check` | Zero-config changed-line mutation & coverage PR check (`fmatar/sealit-action@v1` / `sealit check`) |
+| **Level 1** *(default)* | `--level agent` | 6 portable agent skills + Claude Code `Stop` & `PreToolUse` secret/config guards + Cursor rules — **never blocks `git commit`** |
+| **Level 2** | `--level drift` | Enforces Spec, dependency, schema & layer-ring ADR alignment (`sealit drift`) in hooks and CI without requiring merge receipts |
+| **Level 3** | `--level proof` | Full trunk-by-default governance, two independent cold reviews, off-tree `refs/notes/sealit` `SSHSIG` merge receipts (docs-only PRs merge receipt-free!), and `<3m` content-tree cached CI gates |
 
 <Tabs>
   <TabItem label="GitHub Actions (Default)">
 
 ```bash
-# Default when an SSH key exists: Asymmetric OpenSSH SSHSIG (zero shared CI secrets)
+# Interactive setup (defaults to Level 1: Agent Rules — skills + agent hooks, zero commit friction)
 npx --yes @sealit/cli init
 
-# Or explicit HMAC-SHA256 fallback mode (creates gitignored .agent/.receipt-key)
-npx --yes @sealit/cli init --hmac
+# Jump directly to Level 2 (Drift Guard) or Level 3 (Signed Merge Proof, Asymmetric SSHSIG)
+npx --yes @sealit/cli init --level drift
+npx --yes @sealit/cli init --level proof
+
+# Or step up an existing repo later (and cleanly uninstall anytime)
+npx @sealit/cli upgrade --level proof
+npx @sealit/cli uninstall
 ```
 
   </TabItem>
   <TabItem label="GitLab CI">
 
 ```bash
-# Initialize repository + generate two-stage pre-install .gitlab-ci.yml
-npx --yes @sealit/cli init
+# Initialize repository at Level 3 + generate two-stage pre-install .gitlab-ci.yml
+npx --yes @sealit/cli init --level proof
 npx @sealit/cli ci-workflow --provider gitlab
 ```
 
   </TabItem>
 </Tabs>
 
-This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), provisions stack-aware `.gitignore` entries, installs the 4-layer Git hooks, generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml` (or `.gitlab-ci.yml`), configures `SSHSIG` (or `--hmac`) signing, seeds and cryptographically signs starter **`ADR-001`**, and installs the **6 canonical skills** into your chosen coding agents.
+At Level 3, `init` detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), defaults to **`branching: "trunk"`** (`main`-only, while automatically preserving `"gitflow"` on repos with `develop`), stores merge receipts off-tree in **`refs/notes/sealit`** (`receipts.storage: "notes"`), lets pure **`docs-only`** PRs merge without a signing step (`receipts.requireForDocsOnly: false`), generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml` with content-tree gate caching, seeds and signs starter **`ADR-001`**, and installs the **6 canonical skills**.
 
 > **Make approvals physically unforgeable (Hardware `sk-*` / TouchID):** An AI agent running in your local terminal can invoke an unencrypted software SSH key without prompting you. Pair `SSHSIG` with a hardware FIDO2 key (`npx --yes @sealit/cli init --ssh-key ~/.ssh/id_ed25519_sk.pub`), TouchID / Secretive, or `ssh-add -c` so every ADR approval and Stage 7 merge receipt requires your physical tap.
 >

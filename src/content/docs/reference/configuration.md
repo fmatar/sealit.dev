@@ -13,7 +13,11 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
 | :--- | :--- | :---: | :--- |
 | `$schema` | `string` | No | Points to `./schemas/sealit-config.schema.json` or `https://sealit.dev/schemas/sealit-config.schema.json` for editor validation |
 | `version` | `string` | **Yes** | Configuration schema version (currently `"0.1.0"`) |
-| `ci.runsOn` | `string | string[]` | No | GitHub Actions runner label(s) used by `sealit ci-workflow` (default `"ubuntu-latest"`) |
+| `level` | `0 \| 1 \| 2 \| 3` | No | Adoption ladder level (`0=check`, `1=agent`, `2=drift`, `3=proof`; omitted defaults to `3`; monotonic anti-downgrade floor across branch history) |
+| `branching` | `"trunk" \| "gitflow"` | No | Branch topology (`"trunk"` default on repos without `develop`; `"gitflow"` preserved when `develop` exists) |
+| `receipts.storage` | `"notes" \| "records" \| "both"` | No | Merge receipt store (`"notes"` off-tree `refs/notes/sealit` default on new Level 3 configs; `"records"` fallback when omitted) |
+| `receipts.requireForDocsOnly` | `boolean` | No | Require signed Stage 7 receipts for pure `docs-only` diffs (default `false` — docs-only PRs passing drift & secret scans merge without signing) |
+| `ci.runsOn` | `string \| string[]` | No | GitHub Actions runner label(s) used by `sealit ci-workflow` (default `"ubuntu-latest"`) |
 | `ci.checkName` | `string` | No | Required status check name enforced by `sealit protect` |
 | `archlens.enabled` | `boolean` | No | Enable concentric Clean Architecture ring validation (default `true`) |
 | `archlens.policyPath` | `string` | No | Path to ring policy JSON (default `".archlens/policy.json"`) |
@@ -92,6 +96,25 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
       "type": "string",
       "minLength": 1,
       "pattern": "\\S"
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Adoption ladder level: 0 (check), 1 (agent), 2 (drift), or 3 (proof). Defaults to 3 when omitted."
+    },
+    "branching": {
+      "type": "string",
+      "enum": ["trunk", "gitflow"],
+      "description": "Protected branch topology: 'trunk' (feature -> main) or 'gitflow' (feature -> develop -> main)."
+    },
+    "receipts": {
+      "type": "object",
+      "properties": {
+        "requireForDocsOnly": { "type": "boolean" },
+        "storage": { "type": "string", "enum": ["notes", "records", "both"] }
+      },
+      "additionalProperties": false
     },
     "ci": {
       "type": "object",

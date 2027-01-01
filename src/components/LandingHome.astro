@@ -85,19 +85,19 @@ jobs:
         <p>Drop <code>uses: fmatar/sealit-action@v1</code> into GitHub Actions (or run <code>npx @sealit/cli check</code> locally). Mutates changed lines in a temp clone with zero repo files, hooks, or keys.</p>
       </article>
       <article class="sealit-ledger-item">
-        <div class="sealit-inv-id">Level 1 &middot; Agent Rules</div>
-        <h3>Skills for your AI coding harness</h3>
-        <p>Install the 6 portable skills (<code>npx skills add fmatar/sealit</code>) for <strong>Claude Code</strong>, <strong>Antigravity</strong>, <strong>Cursor</strong>, <strong>Codex</strong>, and <strong>Copilot</strong> without blocking local commits.</p>
+        <div class="sealit-inv-id">Level 1 &middot; Agent Rules (Default Init)</div>
+        <h3>Skills &amp; agent hooks without Git friction</h3>
+        <p>Run <code>npx --yes @sealit/cli init</code> (defaults to <code>--level agent</code>): installs the 6 skills, Claude Code <code>Stop</code>/<code>PreToolUse</code> hooks, and Cursor rules without blocking local commits.</p>
       </article>
       <article class="sealit-ledger-item">
         <div class="sealit-inv-id">Level 2 &middot; Drift Guard</div>
         <h3>Specs, dependencies &amp; contracts stay aligned</h3>
-        <p>Hard-to-undo changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependencies, schemas, or layer rules require an approved decision record (ADR) before merge.</p>
+        <p>Step up with <code>sealit upgrade --level drift</code>: changes to <code>PRODUCT.md</code>, <code>docs/specs/*</code>, dependencies, schemas, or layer rules require an approved ADR before merge.</p>
       </article>
       <article class="sealit-ledger-item">
         <div class="sealit-inv-id">Level 3 &middot; Signed Merge Proof</div>
-        <h3>Full governance in one command</h3>
-        <p>Run <code>npx --yes @sealit/cli init</code> + <code>/sealit-flow</code> for protected branches, two independent reviews, and OpenSSH <code>SSHSIG</code> merge receipts verified pre-install in CI.</p>
+        <h3>Trunk-friendly, off-tree SSHSIG proof</h3>
+        <p>Step up with <code>sealit upgrade --level proof</code>: trunk-by-default branches, receipt-free docs-only PRs, off-tree <code>refs/notes/sealit</code> OpenSSH <code>SSHSIG</code> receipts, and <code>&lt;3m</code> cached CI gates.</p>
       </article>
     </div>
   </section>

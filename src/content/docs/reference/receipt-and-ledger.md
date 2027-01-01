@@ -3,7 +3,13 @@ title: Receipt & Ledger Format
 description: Per-record docs/audit/records/ schema, v0.2.0 Stage 7 receipt fields (baseSha + treeDelta), signed ADR frontmatter, and legacy JSONL hash chain.
 ---
 
-Sealit `v0.2.0+` writes governance and merge proofs as conflict-free standalone JSON files under **`docs/audit/records/YYYY/MM/<ts>-<id>.json`** (while continuing to verify legacy `docs/AUDIT_CHAIN.jsonl` hash chains and frozen `EPOCH_CHECKPOINT` archives).
+Sealit `v0.4.0+` supports **three unified receipt stores** verified seamlessly by `sealit verify` and `sealit guard verify`:
+
+1. **Off-Tree Git Notes (`refs/notes/sealit`, default on new Level 3 configs via `receipts.storage: "notes"`)** — Attaches the signed Stage 7 receipt JSON directly to `headSha` without creating an extra audit commit in branch history. Sealit's `pre-push` hook automatically fetches and merges concurrent remote notes (`git notes --ref=refs/notes/sealit merge -s cat_sort_uniq`), and generated GitHub Actions / GitLab CI workflows fetch `+refs/notes/sealit:refs/notes/sealit` pre-install.
+2. **Conflict-Free Per-Record Files (`docs/audit/records/YYYY/MM/<ts>-<id>.json`, `receipts.storage: "records"` or `"both"`)** — Commit-tracked standalone JSON files (default fallback when `receipts.storage` is omitted) alongside legacy `docs/AUDIT_CHAIN.jsonl` hash chains and frozen `EPOCH_CHECKPOINT` archives.
+3. **in-toto Statement v1 Attestations (`.agent/attestations/*.intoto.jsonl` or `docs/audit/attestations/*.intoto.jsonl`)** — Detached SLSA/in-toto attestation envelopes binding `subject[].digest.sha1` (`headSha`) and the signed Sealit receipt predicate.
+
+Pure **`docs-only`** pull requests (Markdown/docs changes that pass `scanDiffSecrets` and `checkSpecDrift` with zero governed spec drift) merge **without a Stage 7 receipt** by default (`receipts.requireForDocsOnly: false`; set `true` in `.agent/sealit-config.json` to require signed docs-only receipts).
 
 ## Standalone Per-Record Envelope (`docs/audit/records/YYYY/MM/*.json`)
 
@@ -93,5 +99,5 @@ Repositories initialized before `v0.2.0` (or migrated via `sealit audit migrate 
 
 `sealit verify` verifies receipts cleanly across all Git merge strategies:
 - **Exact `HEAD` or post-receipt audit-only commits**: Matches `headSha` directly when only audit record artifacts were committed after sealing.
-- **Same-base & Stale-branch Squash merges (`1`-parent)**: Reconstructs the sealed tree from `receipt.baseSha` + `receipt.treeDelta` (verifying its hash equals `receipt.treeSha`) and validates a clean 3-way blob merge `(baseSha, squashParent, reconstructedSealedTree) == squashCommit`, working even after `develop` advances and the PR branch is deleted while blocking concurrent base-file drop attacks.
+- **Same-base, Stale-branch & Migrated Squash / Linear Multi-Commit Rebase merges (`1`-parent)**: Reconstructs the sealed tree from `receipt.baseSha` + `receipt.treeDelta` (verifying its hash equals `receipt.treeSha`) and validates a clean 3-way blob merge `(baseSha, candidateParent, reconstructedSealedTree) == targetCommit` across fresh, stale, and `EPOCH_CHECKPOINT`-migrated histories — working seamlessly for GitHub "Squash and merge" and "Rebase and merge" even after the PR branch is deleted, while failing closed on Commit-1 or tip rebase tampering and concurrent base-file drops.
 - **2-parent `--no-ff` merges**: Verifies the merge commit's second parent carries the sealed receipt AND performs a clean 3-way tree check to reject "evil merges" that smuggle unreviewed changes into the merge commit itself.

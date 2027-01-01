@@ -1,4 +1,4 @@
-# sealit (v0.3.0)
+# sealit (v0.4.0)
 
 > Catches when your AI coding agent fakes its tests — zero-config changed-line mutation & coverage PR check (fmatar/sealit-action@v1 and npx @sealit/cli check), scaling up to Spec/ADR drift guards and signed SSHSIG / HMAC-SHA256 merge receipts. Zero runtime dependencies.
 
@@ -26,7 +26,7 @@
 
 ## Reference & Security
 
-- [CLI Reference](https://sealit.dev/reference/cli/): All 25 commands, flags, exit codes, and environment variables
+- [CLI Reference](https://sealit.dev/reference/cli/): All 26 commands, flags, exit codes, and environment variables
 - [Configuration Schema](https://sealit.dev/reference/configuration/): `.agent/sealit-config.json` + JSON Schema at https://sealit.dev/schemas/sealit-config.schema.json
 - [Canonical Skills](https://sealit.dev/reference/skills/): Full text of the 6 portable agent skills
 - [Receipt & Ledger Format](https://sealit.dev/reference/receipt-and-ledger/): Per-record `v0.2.0` files, stale-branch squash `treeDelta`, legacy JSONL hash chain, and signed ADR/receipt payloads

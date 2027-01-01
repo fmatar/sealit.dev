@@ -69,10 +69,10 @@ function renderCliReference(kernelDir, version) {
 
   return `---
 title: CLI Reference (Under the Hood)
-description: Complete 25-command engine reference for sealit check, agent skills, and CI pipelines (v${version}).
+description: Complete 26-command engine reference for sealit check, the 4-level adoption ladder, agent skills, and CI pipelines (v${version}).
 ---
 
-> **Start simple:** Run \`npx --yes @sealit/cli check\` (or \`uses: fmatar/sealit-action@v1\` in GitHub Actions) with zero setup. When you opt into full governance via \`npx --yes @sealit/cli init\`, drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [\`/sealit-flow\`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v${version}**).
+> **Start simple:** Run \`npx --yes @sealit/cli check\` (or \`uses: fmatar/sealit-action@v1\` in GitHub Actions) with zero setup, or adopt incrementally via \`npx --yes @sealit/cli init --level agent|drift|proof\` (and step up anytime with \`sealit upgrade --level <0..3>\`). Drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [\`/sealit-flow\`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v${version}**).
 
 ## Full Command Reference
 
@@ -127,7 +127,11 @@ Sealit reads \`.agent/sealit-config.json\` at repository root and validates it s
 | :--- | :--- | :---: | :--- |
 | \`$schema\` | \`string\` | No | Points to \`./schemas/sealit-config.schema.json\` or \`https://sealit.dev/schemas/sealit-config.schema.json\` for editor validation |
 | \`version\` | \`string\` | **Yes** | Configuration schema version (currently \`"0.1.0"\`) |
-| \`ci.runsOn\` | \`string \| string[]\` | No | GitHub Actions runner label(s) used by \`sealit ci-workflow\` (default \`"ubuntu-latest"\`) |
+| \`level\` | \`0 \\| 1 \\| 2 \\| 3\` | No | Adoption ladder level (\`0=check\`, \`1=agent\`, \`2=drift\`, \`3=proof\`; omitted defaults to \`3\`; monotonic anti-downgrade floor across branch history) |
+| \`branching\` | \`"trunk" \\| "gitflow"\` | No | Branch topology (\`"trunk"\` default on repos without \`develop\`; \`"gitflow"\` preserved when \`develop\` exists) |
+| \`receipts.storage\` | \`"notes" \\| "records" \\| "both"\` | No | Merge receipt store (\`"notes"\` off-tree \`refs/notes/sealit\` default on new Level 3 configs; \`"records"\` fallback when omitted) |
+| \`receipts.requireForDocsOnly\` | \`boolean\` | No | Require signed Stage 7 receipts for pure \`docs-only\` diffs (default \`false\` — docs-only PRs passing drift & secret scans merge without signing) |
+| \`ci.runsOn\` | \`string \\| string[]\` | No | GitHub Actions runner label(s) used by \`sealit ci-workflow\` (default \`"ubuntu-latest"\`) |
 | \`ci.checkName\` | \`string\` | No | Required status check name enforced by \`sealit protect\` |
 | \`archlens.enabled\` | \`boolean\` | No | Enable concentric Clean Architecture ring validation (default \`true\`) |
 | \`archlens.policyPath\` | \`string\` | No | Path to ring policy JSON (default \`".archlens/policy.json"\`) |
@@ -332,7 +336,7 @@ function buildLlmsEndpoints(version) {
 
 ## Reference & Security
 
-- [CLI Reference](https://sealit.dev/reference/cli/): All 25 commands, flags, exit codes, and environment variables
+- [CLI Reference](https://sealit.dev/reference/cli/): All 26 commands, flags, exit codes, and environment variables
 - [Configuration Schema](https://sealit.dev/reference/configuration/): \`.agent/sealit-config.json\` + JSON Schema at https://sealit.dev/schemas/sealit-config.schema.json
 - [Canonical Skills](https://sealit.dev/reference/skills/): Full text of the 6 portable agent skills
 - [Receipt & Ledger Format](https://sealit.dev/reference/receipt-and-ledger/): Per-record \`v0.2.0\` files, stale-branch squash \`treeDelta\`, legacy JSONL hash chain, and signed ADR/receipt payloads

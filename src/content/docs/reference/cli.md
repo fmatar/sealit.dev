@@ -1,14 +1,14 @@
 ---
 title: CLI Reference (Under the Hood)
-description: Complete 25-command engine reference for sealit check, agent skills, and CI pipelines (v0.3.0).
+description: Complete 26-command engine reference for sealit check, the 4-level adoption ladder, agent skills, and CI pipelines (v0.4.0).
 ---
 
-> **Start simple:** Run `npx --yes @sealit/cli check` (or `uses: fmatar/sealit-action@v1` in GitHub Actions) with zero setup. When you opt into full governance via `npx --yes @sealit/cli init`, drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v0.3.0**).
+> **Start simple:** Run `npx --yes @sealit/cli check` (or `uses: fmatar/sealit-action@v1` in GitHub Actions) with zero setup, or adopt incrementally via `npx --yes @sealit/cli init --level agent|drift|proof` (and step up anytime with `sealit upgrade --level <0..3>`). Drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v0.4.0**).
 
 ## Full Command Reference
 
 ```text
-Sealit v0.3.0 — catches when your AI agent fakes its tests
+Sealit v0.4.0 — catches when your AI agent fakes its tests
 
 Usage:
   sealit <command> [flags] [--json] [--verbose]
@@ -17,8 +17,8 @@ Quick Check (zero config):
   check [--base <ref>] [--format text|json|markdown] [--mutation auto|on|off] [--budget <seconds>] [--max-mutants <n>] [--fail-on survived|coverage|any|none]
 
 Onboarding & Health:
-  init [--agents antigravity,claude,cursor,codex,copilot] [--sshsig] [--ssh-key <pub>] [--hmac] [--global] [--yes] [--force]
-  upgrade [--create-adr] [--force]                      Upgrade vendored engine, skills & workflow and draft ADR
+  init [--level check|agent|drift|proof] [--agents antigravity,claude,cursor,codex,copilot] [--sshsig] [--ssh-key <pub>] [--hmac] [--uninstall] [--global] [--yes] [--force]
+  upgrade [--create-adr] [--level check|agent|drift|proof] [--force]  Upgrade engine/level, skills & workflow
   doctor [--fix]                                        Verify Node >=22, config, hooks, key & skills
   config check                                          Validate .agent/sealit-config.json
   hooks install                                         Install/chain Git hooks

@@ -1,4 +1,4 @@
-# sealit — Complete Documentation (v0.3.0)
+# sealit — Complete Documentation (v0.4.0)
 
 Source: https://sealit.dev
 
@@ -102,20 +102,32 @@ Useful flags:
 
 ---
 
-## Go Further — Full Agent Governance (`npx --yes @sealit/cli init`)
+## Go Further — The 4-Level Adoption Ladder (`npx --yes @sealit/cli init`)
 
-When your team wants **agent skills**, **spec/dependency/contract drift guards**, **two independent reviews**, and **human-signed OpenSSH `SSHSIG` merge receipts** verified before CI runs `npm ci`, run `init` once at repository root:
+Adopt Sealit incrementally and step up (or cleanly remove every managed file with `npx @sealit/cli uninstall`) anytime:
+
+| Level | Flag | What It Enables |
+| :--- | :--- | :--- |
+| **Level 0** | `--level check` | Zero-config changed-line mutation & coverage PR check (`fmatar/sealit-action@v1` / `sealit check`) |
+| **Level 1** *(default)* | `--level agent` | 6 portable agent skills + Claude Code `Stop` & `PreToolUse` secret/config guards + Cursor rules — **never blocks `git commit`** |
+| **Level 2** | `--level drift` | Enforces Spec, dependency, schema & layer-ring ADR alignment (`sealit drift`) in hooks and CI without requiring merge receipts |
+| **Level 3** | `--level proof` | Full trunk-by-default governance, two independent cold reviews, off-tree `refs/notes/sealit` `SSHSIG` merge receipts (docs-only PRs merge receipt-free!), and `<3m` content-tree cached CI gates |
 
 
   ### GitHub Actions (Default)
 
 
 ```bash
-# Default when an SSH key exists: Asymmetric OpenSSH SSHSIG (zero shared CI secrets)
+# Interactive setup (defaults to Level 1: Agent Rules — skills + agent hooks, zero commit friction)
 npx --yes @sealit/cli init
 
-# Or explicit HMAC-SHA256 fallback mode (creates gitignored .agent/.receipt-key)
-npx --yes @sealit/cli init --hmac
+# Jump directly to Level 2 (Drift Guard) or Level 3 (Signed Merge Proof, Asymmetric SSHSIG)
+npx --yes @sealit/cli init --level drift
+npx --yes @sealit/cli init --level proof
+
+# Or step up an existing repo later (and cleanly uninstall anytime)
+npx @sealit/cli upgrade --level proof
+npx @sealit/cli uninstall
 ```
 
   
@@ -123,15 +135,15 @@ npx --yes @sealit/cli init --hmac
 
 
 ```bash
-# Initialize repository + generate two-stage pre-install .gitlab-ci.yml
-npx --yes @sealit/cli init
+# Initialize repository at Level 3 + generate two-stage pre-install .gitlab-ci.yml
+npx --yes @sealit/cli init --level proof
 npx @sealit/cli ci-workflow --provider gitlab
 ```
 
   
 
 
-This detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), provisions stack-aware `.gitignore` entries, installs the 4-layer Git hooks, generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml` (or `.gitlab-ci.yml`), configures `SSHSIG` (or `--hmac`) signing, seeds and cryptographically signs starter **`ADR-001`**, and installs the **6 canonical skills** into your chosen coding agents.
+At Level 3, `init` detects your language stack (including npm/pnpm, Cargo, and `go.work` monorepos), defaults to **`branching: "trunk"`** (`main`-only, while automatically preserving `"gitflow"` on repos with `develop`), stores merge receipts off-tree in **`refs/notes/sealit`** (`receipts.storage: "notes"`), lets pure **`docs-only`** PRs merge without a signing step (`receipts.requireForDocsOnly: false`), generates a commit-SHA-pinned `.github/workflows/sealit-quality-gate.yml` with content-tree gate caching, seeds and signs starter **`ADR-001`**, and installs the **6 canonical skills**.
 
 > **Make approvals physically unforgeable (Hardware `sk-*` / TouchID):** An AI agent running in your local terminal can invoke an unencrypted software SSH key without prompting you. Pair `SSHSIG` with a hardware FIDO2 key (`npx --yes @sealit/cli init --ssh-key ~/.ssh/id_ed25519_sk.pub`), TouchID / Secretive, or `ssh-add -c` so every ADR approval and Stage 7 merge receipt requires your physical tap.
 >
@@ -400,9 +412,9 @@ Every pull request runs in this exact sequence:
 1. **Block Unverified Fork PRs** — Rejects fork PRs (`head.repo.full_name != github.repository`) before checkout or secrets are touched, printing the exact maintainer import command (`sealit fork-pr <number>`).
 2. **Checkout (`fetch-depth: 0`, `persist-credentials: false`, 40-char commit-SHA pinned)** — Full Git history for merge-base and audit verification without leaving tokens in `.git/config`; every Sealit-generated GitHub Action (`actions/checkout`, `actions/setup-node`, `actions/cache/*`, and polyglot setup actions) is pinned to a 40-character commit SHA.
 3. **Enforce Branch Flow Policy** — When `origin/develop` exists, PRs targeting `main`/`master` must originate exclusively from same-repo `develop`.
-4. **Verify Signed Stage 7 Gate Receipt & ADR Signatures (Pre-Install)** — Extracts `.agent/scripts` from `origin/$BASE_REF` via `git archive` into a temporary directory and runs `guard verify` (validating both the Stage 7 receipt and any committed ADR decision signatures) **before** `npm ci`, Python/Go/Rust installs, or any PR code executes.
-5. **Install Dependencies & Restore Stryker Cache** — Runs only *after* the receipt is verified, with `SEALIT_RECEIPT_KEY` scrubbed to a non-secret dummy value so PR tests cannot read the real signing key.
-6. **Measured Quality Gate (`sealit gate --no-cache`)** — Runs `config check`, `verify --chain-only`, `skill-audit`, and the full measured gate using the base branch's trusted engine.
+4. **Verify Signed Stage 7 Gate Receipt & ADR Signatures (Pre-Install)** — Extracts `.agent/scripts` from `origin/$BASE_REF` via `git archive` into a temporary directory, fetches `+refs/notes/sealit:refs/notes/sealit`, and runs `guard verify` (validating off-tree `refs/notes/sealit` or committed `docs/audit/records/` Stage 7 receipts, ADR decision signatures, and receipt-free `docs-only` bypass eligibility) **before** `npm ci`, Python/Go/Rust installs, or any PR code executes.
+5. **Install Dependencies & Restore Content-Tree Gate + Stryker Caches** — Runs only *after* pre-install verification succeeds, scrubbing untrusted working-tree cache files (`rm -rf .agent/.cache/gate-cache.json reports/stryker*-incremental.json`) before restoring trusted `main`/`develop` caches and replacing `SEALIT_RECEIPT_KEY` with a non-secret dummy value.
+6. **Measured Quality Gate (`sealit gate`, `p50 < 3 min` on warm content-tree cache)** — Runs `config check`, `verify --chain-only`, `skill-audit`, and `sealit gate`, reusing `.agent/.cache/gate-cache.json` only when `(KERNEL_DIGEST, modulePath, nodeMajor, checkType, modulePolicy, baseTreeSha, treeSha)` matches bit-for-bit (and failing closed if `.agent/.cache/gate-cache.json` is git-tracked or symlinked).
 
 ## Generate, Upgrade & Protect Branches
 
@@ -1273,12 +1285,12 @@ See the [Archlens repository](https://github.com/fmatar/archlens) for full MCP s
 # CLI Reference (Under the Hood)
 URL: https://sealit.dev/reference/cli/
 
-> **Start simple:** Run `npx --yes @sealit/cli check` (or `uses: fmatar/sealit-action@v1` in GitHub Actions) with zero setup. When you opt into full governance via `npx --yes @sealit/cli init`, drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v0.3.0**).
+> **Start simple:** Run `npx --yes @sealit/cli check` (or `uses: fmatar/sealit-action@v1` in GitHub Actions) with zero setup, or adopt incrementally via `npx --yes @sealit/cli init --level agent|drift|proof` (and step up anytime with `sealit upgrade --level <0..3>`). Drive day-to-day work from **Claude Code**, **Antigravity**, **Cursor**, **Codex**, or **Copilot** via [`/sealit-flow`](/guides/prompt-playbook/). This page documents every deterministic Sealit engine command (**v0.4.0**).
 
 ## Full Command Reference
 
 ```text
-Sealit v0.3.0 — catches when your AI agent fakes its tests
+Sealit v0.4.0 — catches when your AI agent fakes its tests
 
 Usage:
   sealit <command> [flags] [--json] [--verbose]
@@ -1287,8 +1299,8 @@ Quick Check (zero config):
   check [--base <ref>] [--format text|json|markdown] [--mutation auto|on|off] [--budget <seconds>] [--max-mutants <n>] [--fail-on survived|coverage|any|none]
 
 Onboarding & Health:
-  init [--agents antigravity,claude,cursor,codex,copilot] [--sshsig] [--ssh-key <pub>] [--hmac] [--global] [--yes] [--force]
-  upgrade [--create-adr] [--force]                      Upgrade vendored engine, skills & workflow and draft ADR
+  init [--level check|agent|drift|proof] [--agents antigravity,claude,cursor,codex,copilot] [--sshsig] [--ssh-key <pub>] [--hmac] [--uninstall] [--global] [--yes] [--force]
+  upgrade [--create-adr] [--level check|agent|drift|proof] [--force]  Upgrade engine/level, skills & workflow
   doctor [--fix]                                        Verify Node >=22, config, hooks, key & skills
   config check                                          Validate .agent/sealit-config.json
   hooks install                                         Install/chain Git hooks
@@ -1358,7 +1370,11 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
 | :--- | :--- | :---: | :--- |
 | `$schema` | `string` | No | Points to `./schemas/sealit-config.schema.json` or `https://sealit.dev/schemas/sealit-config.schema.json` for editor validation |
 | `version` | `string` | **Yes** | Configuration schema version (currently `"0.1.0"`) |
-| `ci.runsOn` | `string | string[]` | No | GitHub Actions runner label(s) used by `sealit ci-workflow` (default `"ubuntu-latest"`) |
+| `level` | `0 \| 1 \| 2 \| 3` | No | Adoption ladder level (`0=check`, `1=agent`, `2=drift`, `3=proof`; omitted defaults to `3`; monotonic anti-downgrade floor across branch history) |
+| `branching` | `"trunk" \| "gitflow"` | No | Branch topology (`"trunk"` default on repos without `develop`; `"gitflow"` preserved when `develop` exists) |
+| `receipts.storage` | `"notes" \| "records" \| "both"` | No | Merge receipt store (`"notes"` off-tree `refs/notes/sealit` default on new Level 3 configs; `"records"` fallback when omitted) |
+| `receipts.requireForDocsOnly` | `boolean` | No | Require signed Stage 7 receipts for pure `docs-only` diffs (default `false` — docs-only PRs passing drift & secret scans merge without signing) |
+| `ci.runsOn` | `string \| string[]` | No | GitHub Actions runner label(s) used by `sealit ci-workflow` (default `"ubuntu-latest"`) |
 | `ci.checkName` | `string` | No | Required status check name enforced by `sealit protect` |
 | `archlens.enabled` | `boolean` | No | Enable concentric Clean Architecture ring validation (default `true`) |
 | `archlens.policyPath` | `string` | No | Path to ring policy JSON (default `".archlens/policy.json"`) |
@@ -1437,6 +1453,25 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
       "type": "string",
       "minLength": 1,
       "pattern": "\\S"
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3,
+      "description": "Adoption ladder level: 0 (check), 1 (agent), 2 (drift), or 3 (proof). Defaults to 3 when omitted."
+    },
+    "branching": {
+      "type": "string",
+      "enum": ["trunk", "gitflow"],
+      "description": "Protected branch topology: 'trunk' (feature -> main) or 'gitflow' (feature -> develop -> main)."
+    },
+    "receipts": {
+      "type": "object",
+      "properties": {
+        "requireForDocsOnly": { "type": "boolean" },
+        "storage": { "type": "string", "enum": ["notes", "records", "both"] }
+      },
+      "additionalProperties": false
     },
     "ci": {
       "type": "object",
@@ -1544,7 +1579,13 @@ Sealit reads `.agent/sealit-config.json` at repository root and validates it str
 # Receipt & Ledger Format
 URL: https://sealit.dev/reference/receipt-and-ledger/
 
-Sealit `v0.2.0+` writes governance and merge proofs as conflict-free standalone JSON files under **`docs/audit/records/YYYY/MM/<ts>-<id>.json`** (while continuing to verify legacy `docs/AUDIT_CHAIN.jsonl` hash chains and frozen `EPOCH_CHECKPOINT` archives).
+Sealit `v0.4.0+` supports **three unified receipt stores** verified seamlessly by `sealit verify` and `sealit guard verify`:
+
+1. **Off-Tree Git Notes (`refs/notes/sealit`, default on new Level 3 configs via `receipts.storage: "notes"`)** — Attaches the signed Stage 7 receipt JSON directly to `headSha` without creating an extra audit commit in branch history. Sealit's `pre-push` hook automatically fetches and merges concurrent remote notes (`git notes --ref=refs/notes/sealit merge -s cat_sort_uniq`), and generated GitHub Actions / GitLab CI workflows fetch `+refs/notes/sealit:refs/notes/sealit` pre-install.
+2. **Conflict-Free Per-Record Files (`docs/audit/records/YYYY/MM/<ts>-<id>.json`, `receipts.storage: "records"` or `"both"`)** — Commit-tracked standalone JSON files (default fallback when `receipts.storage` is omitted) alongside legacy `docs/AUDIT_CHAIN.jsonl` hash chains and frozen `EPOCH_CHECKPOINT` archives.
+3. **in-toto Statement v1 Attestations (`.agent/attestations/*.intoto.jsonl` or `docs/audit/attestations/*.intoto.jsonl`)** — Detached SLSA/in-toto attestation envelopes binding `subject[].digest.sha1` (`headSha`) and the signed Sealit receipt predicate.
+
+Pure **`docs-only`** pull requests (Markdown/docs changes that pass `scanDiffSecrets` and `checkSpecDrift` with zero governed spec drift) merge **without a Stage 7 receipt** by default (`receipts.requireForDocsOnly: false`; set `true` in `.agent/sealit-config.json` to require signed docs-only receipts).
 
 ## Standalone Per-Record Envelope (`docs/audit/records/YYYY/MM/*.json`)
 
@@ -1634,7 +1675,7 @@ Repositories initialized before `v0.2.0` (or migrated via `sealit audit migrate 
 
 `sealit verify` verifies receipts cleanly across all Git merge strategies:
 - **Exact `HEAD` or post-receipt audit-only commits**: Matches `headSha` directly when only audit record artifacts were committed after sealing.
-- **Same-base & Stale-branch Squash merges (`1`-parent)**: Reconstructs the sealed tree from `receipt.baseSha` + `receipt.treeDelta` (verifying its hash equals `receipt.treeSha`) and validates a clean 3-way blob merge `(baseSha, squashParent, reconstructedSealedTree) == squashCommit`, working even after `develop` advances and the PR branch is deleted while blocking concurrent base-file drop attacks.
+- **Same-base, Stale-branch & Migrated Squash / Linear Multi-Commit Rebase merges (`1`-parent)**: Reconstructs the sealed tree from `receipt.baseSha` + `receipt.treeDelta` (verifying its hash equals `receipt.treeSha`) and validates a clean 3-way blob merge `(baseSha, candidateParent, reconstructedSealedTree) == targetCommit` across fresh, stale, and `EPOCH_CHECKPOINT`-migrated histories — working seamlessly for GitHub "Squash and merge" and "Rebase and merge" even after the PR branch is deleted, while failing closed on Commit-1 or tip rebase tampering and concurrent base-file drops.
 - **2-parent `--no-ff` merges**: Verifies the merge commit's second parent carries the sealed receipt AND performs a clean 3-way tree check to reject "evil merges" that smuggle unreviewed changes into the merge commit itself.
 
 
@@ -1677,8 +1718,8 @@ Check whether `.agent/sealit-config.json` exists in the repository:
 | Chat Command | CLI Execution |
 | :--- | :--- |
 | `/sealit check [flags]` | `node .agent/scripts/sealit-engine.mjs check [--base <ref>] [--format text\|json\|markdown] [--mutation auto\|on\|off] [--budget <s>] [--max-mutants <n>] [--fail-on survived\|coverage\|any\|none]` |
-| `/sealit init [flags]` | `node .agent/scripts/sealit-engine.mjs init [--sshsig] [--ssh-key <pub>] [--hmac] [flags]` |
-| `/sealit upgrade [flags]` | `node .agent/scripts/sealit-engine.mjs upgrade [--force] [--no-adr]` |
+| `/sealit init [flags]` | `node .agent/scripts/sealit-engine.mjs init [--level check\|agent\|drift\|proof] [--uninstall] [--sshsig] [--ssh-key <pub>] [--hmac] [flags]` |
+| `/sealit upgrade [flags]` | `node .agent/scripts/sealit-engine.mjs upgrade [--level <0..3>] [--force] [--no-adr]` |
 | `/sealit doctor` | `node .agent/scripts/sealit-engine.mjs doctor` |
 | `/sealit doctor fix` | `node .agent/scripts/sealit-engine.mjs doctor --fix` |
 | `/sealit config check` | `node .agent/scripts/sealit-engine.mjs config check` |
@@ -1698,7 +1739,7 @@ Check whether `.agent/sealit-config.json` exists in the repository:
 | `/sealit gate` | `node .agent/scripts/sealit-engine.mjs gate` |
 | `/sealit review` | Dispatch `sealit-gate` (`review plan` -> spawn two isolated read-only subagents -> `review record`) |
 | `/sealit pr-body` | `node .agent/scripts/sealit-engine.mjs pr-body` |
-| `/sealit receipt` | `node .agent/scripts/sealit-engine.mjs receipt` |
+| `/sealit receipt` | `node .agent/scripts/sealit-engine.mjs receipt [--docs-only] [--notes] [--storage notes\|records\|both] [--commit]` |
 | `/sealit verify` | `node .agent/scripts/sealit-engine.mjs verify` |
 | `/sealit audit <verify\|migrate\|reindex\|checkpoint\|merge-driver>` | `node .agent/scripts/sealit-engine.mjs audit <subcommand> [flags]` |
 | `/sealit end [id]` | `node .agent/scripts/sealit-engine.mjs end [--issue <id>]` |
@@ -1996,6 +2037,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+### Added
+- **4-Level Adoption Ladder & Clean Uninstall (`stack.mjs`, `config.mjs`, `hooks.mjs`, `workflow.mjs`, `install.mjs`, `adopt.mjs`, `guard.mjs`, `ADR-20270101-575a7b`)**: Added `sealit init --level check|agent|drift|proof` (defaulting fresh CLI `init` to Level `1` `agent`), `sealit upgrade --level <0..3>` (drafting a step-up ADR only at Level `2+`), and `sealit init --uninstall` / `sealit uninstall`. Level `0` (`check`) writes `.github/workflows/sealit-check.yml`; Level `1` (`agent`) installs skills, rules, and Claude Code `Stop` / `PreToolUse` (`sealit guard pre-tool`) hooks without blocking commits; Level `2` (`drift`) enforces `pre-push` + CI spec/dependency/contract ADR drift checks; and Level `3` (`proof`) enables protected branches and signed merge receipts. Omitting `level` in existing configs defaults to `3`, and lowering `level` triggers `GATE_POLICY_DRIFT`.
+- **Off-Tree Merge Receipts in `refs/notes/sealit` & 3-Store Verification (`ledger.mjs`, `receipt.mjs`, `hooks.mjs`, `workflow.mjs`, `ADR-20270101-d56b0d`)**: Added `receipts.storage` (`"notes" | "records" | "both"`, default `"notes"` for newly initialized explicit Level `3` configs) and `sealit receipt --notes` / `--storage`, storing signed `v0.2.0` receipts in `refs/notes/sealit` with zero audit-only commits on `main`, automatic `pre-push` notes sync, CI notes fetch across GitHub Actions and GitLab CI, and unified `verifyGateReceipt` verification across committed repo files (`docs/audit/records/` + `AUDIT_CHAIN.jsonl`), `refs/notes/sealit`, and in-toto Statement v1 attestations (`.agent/attestations/` / `docs/audit/attestations/`).
+
+### Changed
+- **Trunk-by-Default Branching & Receipt-Free Docs-Only Merges (`git.mjs`, `guard.mjs`, `workflow.mjs`, `release.yml`, `ADR-20270101-575a7b`)**: New repositories without `develop` default to `branching: "trunk"` (`feature -> PR -> main` with no `develop` branch requirement), and pure `docs-only` pull requests passing secret and drift checks merge without a signed receipt when `receipts.requireForDocsOnly` is `false` (default).
+- **Content-Tree-Bound CI Gate Cache Reuse (`session.mjs`, `measure.mjs`, `workflow.mjs`, `release.yml`, `ADR-20270101-77816e`)**: Keyed `computeTreeHash` on `(KERNEL_DIGEST, Node major, modulePolicy, baseTreeSha, treeSha)` instead of commit SHAs, added fail-closed rejection of git-tracked `.agent/.cache/gate-cache.json`, and restored/saved `.agent/.cache/gate-cache.json` alongside Stryker incremental caches so audit-only commits, merges, and `develop -> main` promotions reuse verified measurements in seconds.
+
+### Fixed
+- **Squash & Multi-Commit Linear Rebase Verification Across `EPOCH_CHECKPOINT` (`receipt.mjs`, `ADR-20270101-d56b0d`)**: Forwarded `{ repoRoot, commitRef }` through `preservesLedgerRecords` across `EPOCH_CHECKPOINT` migrations and extended `resolveSingleParentSquashBase` to verify multi-commit linear rebases onto protected branches (validated by an 18-cell `{merge, squash, rebase} x {fresh, stale, migrated} x {JSONL, per-record}` regression matrix).
+
 ## [0.3.0] - 2026-12-31
 
 ### Added
@@ -2160,10 +2214,10 @@ Open-source Alignment and Proof Kernel for AI coding agents (`Antigravity`, `Cla
 ---
 
 ## 2. Hard Domain & System Invariants (`INV-XX`)
-- **INV-01**: Zero direct commits, merges, or pushes to `main` or `develop`; feature, fix, and chore PRs target `develop`, PRs targeting `main` originate exclusively from `develop`, and production releases trigger when `develop` merges into `main`.
-- **INV-02**: Code changes require an active Sealit session (`.agent/.sealit-session.json`) and single-path measured verification (`sealit gate`) meeting the diff coverage, diff mutation, architecture ring, and review requirements configured in `.agent/sealit-config.json`.
-- **INV-03**: Mutations to `PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*.md`, `.archlens/policy.json`, structural dependency manifests, schemas, or API contracts require a cryptographically signed `accepted` ADR in `docs/adr/ADR-*.md` (`sealit adr decide`).
-- **INV-04**: Configured lint, build, test, coverage, and mutation commands execute via `execFileSync` argument arrays (`parseCommandArgv` / `runConfiguredCommand`) with zero shell string interpolation.
+- **INV-01**: At Level 3 (`proof`), zero direct commits, merges, or pushes to protected branches (`main` in `trunk` mode; `main` and `develop` in `gitflow` mode). New repositories default to `trunk` (`feature -> main`); when `branching: "gitflow"` is active (or `develop` exists without `branching: "trunk"`), feature/fix/chore PRs target `develop` and PRs targeting `main` originate exclusively from `develop`.
+- **INV-02**: At Level 3 (`proof`), code changes require an active Sealit session (`.agent/.sealit-session.json`) and single-path measured verification (`sealit gate`) meeting the diff coverage, diff mutation, architecture ring, and review requirements configured in `.agent/sealit-config.json`. Lower adoption levels (`0=check`, `1=agent`, `2=drift`) never block local commits or require an active session.
+- **INV-03**: At Level 2+ (`drift` and `proof`), mutations to `PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*.md`, `.archlens/policy.json`, structural dependency manifests, schemas, API contracts, or lowering `level` require a cryptographically signed `accepted` ADR in `docs/adr/ADR-*.md` (`sealit adr decide`).
+- **INV-04**: Across all levels (`0..3`), configured lint, build, test, coverage, and mutation commands execute via `execFileSync` argument arrays (`parseCommandArgv` / `runConfiguredCommand`) with zero shell string interpolation.
 
 ---
 
@@ -2171,18 +2225,18 @@ Open-source Alignment and Proof Kernel for AI coding agents (`Antigravity`, `Cla
 
 | Capability ID | Capability Title | Functional Spec | Depends On | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| CAP-01 | Git Flow, Linked-Worktree Hygiene & 4-Layer Guard | [cap-01-git-and-worktree-guard](/security/specs/cap-01-git-and-worktree-guard/) | None | `ACTIVE (ADR-037)` |
-| CAP-02 | Schema-Validated Configuration & Shell-Free Execution | [cap-02-config-and-shell-free-execution](/security/specs/cap-02-config-and-shell-free-execution/) | None | `ACTIVE (ADR-037)` |
+| CAP-01 | Git Flow, Linked-Worktree Hygiene & 4-Layer Guard | [cap-01-git-and-worktree-guard](/security/specs/cap-01-git-and-worktree-guard/) | None | `ACTIVE (v0.4.0)` |
+| CAP-02 | Schema-Validated Configuration & Shell-Free Execution | [cap-02-config-and-shell-free-execution](/security/specs/cap-02-config-and-shell-free-execution/) | None | `ACTIVE (v0.4.0)` |
 | CAP-03 | Spec, ADR & Concentric Ring Alignment | [cap-03-spec-adr-and-ring-alignment](/security/specs/cap-03-spec-adr-and-ring-alignment/) | CAP-01, CAP-02 | `ACTIVE (ADR-037)` |
-| CAP-04 | Single-Path Measured Quality Gate (Coverage, Mutation & Secret Scan) | [cap-04-single-path-measured-gate](/security/specs/cap-04-single-path-measured-gate/) | CAP-01, CAP-02, CAP-03 | `ACTIVE (ADR-037)` |
-| CAP-05 | Cryptographic SSHSIG / HMAC-SHA256 Merge Receipts & Audit Chain | [cap-05-cryptographic-merge-receipts](/security/specs/cap-05-cryptographic-merge-receipts/) | CAP-01, CAP-03, CAP-04 | `ACTIVE (ADR-037)` |
-| CAP-06 | Canonical 6-Skill Suite, Symlink-Safe Multi-Agent Installer & Doctor | [cap-06-canonical-skills-and-installer](/security/specs/cap-06-canonical-skills-and-installer/) | CAP-01, CAP-02, CAP-05 | `ACTIVE (ADR-037)` |
+| CAP-04 | Single-Path Measured Quality Gate (Coverage, Mutation & Secret Scan) | [cap-04-single-path-measured-gate](/security/specs/cap-04-single-path-measured-gate/) | CAP-01, CAP-02, CAP-03 | `ACTIVE (v0.4.0)` |
+| CAP-05 | Cryptographic SSHSIG / HMAC-SHA256 Merge Receipts & Audit Chain | [cap-05-cryptographic-merge-receipts](/security/specs/cap-05-cryptographic-merge-receipts/) | CAP-01, CAP-03, CAP-04 | `ACTIVE (v0.4.0)` |
+| CAP-06 | Canonical 6-Skill Suite, Symlink-Safe Multi-Agent Installer & Doctor | [cap-06-canonical-skills-and-installer](/security/specs/cap-06-canonical-skills-and-installer/) | CAP-01, CAP-02, CAP-05 | `ACTIVE (v0.4.0)` |
 
 ---
 
 ## 4. Merge & Release Governance Rules
-- **Zero-Bypass Merge Rule**: Merges into `develop` or `main` (including stale-branch server `--no-ff` merges and single-parent squash merges) require a versioned, signed Stage 7 `SSHSIG` or `HMAC-SHA256` Gate Receipt in `docs/audit/records/YYYY/MM/` (or `docs/AUDIT_CHAIN.jsonl`) verified by local Git hooks and CI (`sealit verify`).
-- **Cryptographic Alignment Binding**: Every Stage 7 receipt binds `version`, `headSha`, `baseSha`, `treeSha`, `treeDelta`, `specHash`, `adrHashes`, measured `diffCoverage`, measured `mutationScore`, and reviewer sign-off.
+- **Zero-Bypass Merge Rule**: At Level 3 (`proof`), code merges into protected branches (`main` or `develop`, across `--no-ff` merges, single-parent squash merges, and linear rebase merges) require a versioned, signed `SSHSIG` or `HMAC-SHA256` Merge Receipt stored in `refs/notes/sealit`, `docs/audit/records/YYYY/MM/` (or legacy `docs/AUDIT_CHAIN.jsonl`), or a verified attestation (`sealit verify` / `sealit guard verify`). Pure `docs-only` diffs passing drift and secret checks merge without a receipt by default unless `receipts.requireForDocsOnly: true` is configured.
+- **Cryptographic Alignment Binding**: Every Stage 7 merge receipt binds `version`, `headSha`, `baseSha`, `treeSha`, `treeDelta`, `specHash`, `adrHashes`, measured `diffCoverage`, measured `mutationScore`, and reviewer sign-off.
 
 ---
 
@@ -2211,7 +2265,10 @@ Open-source Alignment and Proof Kernel for AI coding agents (`Antigravity`, `Cla
 | ADR-20261231-52d9c4 | v0.2.1 Supply-Chain Remediation, Lockfile-Hashed Stryker CI Cache, Docs Release Dispatch, and Per-Record Audit Migration | `architectural` | `accepted` | L-34 | CAP-04, CAP-05 |
 | ADR-20261231-c98050 | Adoption ladder: lead with sealit check and make branch guards and signed receipts a Level 3 opt-in | `product` | `accepted` | L-36 | None |
 | ADR-20261231-dc46d3 | Kernel boundary: keep the 19-file zero-dependency engine fixed and ship companions as separate packages | `architectural` | `accepted` | L-36 | None |
+| ADR-20270101-575a7b | Level-dependent governance, trunk-by-default branching, and optional docs-only merge receipts | `product` | `accepted` | L-39 | None |
 | ADR-20270101-718fd8 | Dogfood fmatar/sealit-action Sticky PR Check Workflow | `architectural` | `accepted` | L-38 | None |
+| ADR-20270101-77816e | Phase 2 v0.4.0 kernel implementation and content-tree-bound CI gate cache reuse | `architectural` | `accepted` | L-39 | None |
+| ADR-20270101-d56b0d | Off-tree merge receipts in refs/notes/sealit and squash/rebase continuity across EPOCH_CHECKPOINT | `contract` | `accepted` | L-39 | None |
 
 
 ---
@@ -2228,8 +2285,8 @@ URL: https://sealit.dev/security/specs/cap-01-git-and-worktree-guard/
 - Local session manifest `.agent/.sealit-session.json` and branch target (`main`, `develop`, or feature/fix/chore branch).
 
 ## 2. Domain Rules
-1. **Protected Branch Lock (`INV-01`)**: Direct commits, merges without a Stage 7 receipt, and pushes to `main` or `develop` fail closed across `pre-commit`, `pre-merge-commit`, and `pre-push` hooks.
-2. **Active Session & Worktree Base Binding (`INV-02`)**: Commits on non-protected branches require `.agent/.sealit-session.json` with `branch` matching `HEAD`. `beginSession` supports `--worktree <dir>` and optional `--base <branch>` (validated with `check-ref-format --branch` and commit resolution) so parallel vertical-slice worktrees branch from and diff against an integration or feature branch cleanly across `git >= 2.38`.
+1. **Level-Aware Protected Branch Lock & Trunk Default (`INV-01`, `v0.4.0`)**: Repositories configure `level` (`0..3`, defaulting to `3` when omitted) and `branching` (`"trunk"` or `"gitflow"`, defaulting to `"trunk"` on new repositories without a `develop` branch and `"gitflow"` when `develop` exists). At Level 3 (`proof`), direct commits, unverified code merges, and direct pushes to protected branches (`main`/`master`, plus `develop` in `gitflow` mode) fail closed across `pre-commit`, `pre-merge-commit`, and `pre-push` hooks; in `trunk` mode, feature/fix/chore branches merge directly into `main` without requiring `develop`. At Levels `0..1`, Git hooks are not installed and `verifyCommitGuard`/`verifyMergeGuard` never block commits; at Level `2` (`drift`), `pre-commit` and `pre-merge-commit` never block commits while `pre-push` enforces diff secret scanning and `checkSpecDrift`.
+2. **Active Session, Worktree Base Binding & Optional Docs-Only Receipt Bypass (`INV-02`, `v0.4.0`)**: At Level 3, commits on non-protected branches require `.agent/.sealit-session.json` with `branch` matching `HEAD`. `beginSession` supports `--worktree <dir>` and optional `--base <branch>` (validated with `check-ref-format --branch` and commit resolution) so parallel vertical-slice worktrees branch from and diff against an integration or feature branch cleanly across `git >= 2.38`. Pure `docs-only` diffs that pass `checkSpecDrift`, `scanDiffSecrets`, and audit history preservation merge via `verifyMergeGuard` and `guard verify` without requiring a signed receipt when `receipts.requireForDocsOnly` is `false` (default); setting `receipts.requireForDocsOnly: true` enforces signed receipts on `docs-only` merges as well.
 3. **Git Plumbing & Case-Exact Tree Paths (`ADR-020`)**: Authoritative verification reads immutable commit objects via `git >= 2.38` plumbing (`diff-tree`, `ls-tree -z`, `cat-file --batch`) with zero pathspecs, comparing tree paths case-exactly and rejecting non-`100644` modes (symlinks, gitlinks, executables) from `docs-only` classification. All `git` subprocess calls sanitize `GIT_*` environment variables (`cleanGitEnv`) and pass `-C <repoRoot> -c core.quotepath=false`.
 4. **Docs-Only vs Code Classification & Per-Ref Pre-Push**: Diffs are deterministically classified into `docs-only` or `code`; governance files (`PRODUCT.md`, `docs/PRD.md`, `docs/SRS.md`, `docs/specs/*`, `docs/adr/*`, `docs/AUDIT_CHAIN.jsonl`, `docs/audit/**`, `docs/audit-archive/**`) and dependency/contract manifests never classify as `docs-only`. `pre-push` evaluates each pushed `refs/heads/*` commit range independently (allowing tag pushes and failing closed on unreadable stdin).
 5. **Marker-Delimited Hook Chaining, Branch Protection Defaults & Fork PR Import (`ADR-030`, `ADR-033`, `ADR-037`)**: `installHooks` injects or updates `# SEALIT-HOOK:START (<subcommand>)`..`# SEALIT-HOOK:END (<subcommand>)` blocks without clobbering pre-existing shell hooks, refuses mutating global `core.hooksPath` directories outside the repository or inlining shell into non-shell shebang hooks, chains Husky v9 into tracked `.husky/` instead of `.husky/_`, and resolves repository root via `git rev-parse --show-toplevel` when invoked from subdirectories. `PROTECTED_BRANCHES` matching is case-insensitive (`Main`/`Develop`), self-referential `--base` is rejected, `pre-push` scans non-ancestor `refs/tags/*` pushes, and `pre-merge-commit` verifies the staged merge index's audit store (`docs/audit/records/` and `docs/AUDIT_CHAIN.jsonl`). `applyBranchProtection` (`sealit protect`) defaults `required_status_checks.strict` to `false` (`--strict` opt-in) so parallel sealed branches merge without redundant re-gates, and `importForkPullRequest` (`sealit fork-pr <pr-number>`) fetches external `refs/pull/<n>/head` or `refs/merge-requests/<n>/head` into a governed same-repo branch and session without shell interpolation.
@@ -2252,7 +2309,7 @@ URL: https://sealit.dev/security/specs/cap-02-config-and-shell-free-execution/
 - `.agent/sealit-config.json` (version `0.1.0` schema, with transparent read/upgrade fallback from legacy `.agent/sdlc-config.json`) or polyglot repository manifests (`package.json`, `Cargo.toml`, `pyproject.toml`, `go.mod`, `pom.xml`, `build.gradle`).
 
 ## 2. Domain Rules
-1. **Strict Config Schema & Threshold-Command Validation (`ADR-021`)**: Unknown keys at any level (exact parity with `.agent/schemas/sealit-config.schema.json`), out-of-range thresholds (`0..100`), numeric thresholds paired with `null`/missing commands (`commands.coverage` / `commands.mutation`), path-traversing `module.path` entries, or non-string/non-argv commands fail `config check`. Generic stack configs default `thresholds.diffCoverage` to `null`; legacy keys emit upgrade warnings and upgrade cleanly via `doctor --fix`.
+1. **Strict Config Schema, Adoption Levels & Monotonic Downgrade Guard (`ADR-021`, `v0.4.0`)**: Unknown keys at any level (exact parity with `.agent/schemas/sealit-config.schema.json`, including optional top-level `level` (`0..3`, omitted defaults to `3`), `branching` (`"trunk" | "gitflow"`), and `receipts` (`{ requireForDocsOnly?: boolean, storage?: "notes" | "records" | "both" }`)), out-of-range thresholds (`0..100`), numeric thresholds paired with `null`/missing commands (`commands.coverage` / `commands.mutation`), path-traversing `module.path` entries, or non-string/non-argv commands fail `config check`. Lowering `level` below the base branch's effective level (or loosening `receipts.requireForDocsOnly` from `true` to `false` or switching `branching` from `gitflow` to `trunk`) raises `GATE_POLICY_DRIFT` (`scope: architectural`) in `loadEffectivePolicy`. Generic stack configs default `thresholds.diffCoverage` to `null`; legacy keys emit upgrade warnings and upgrade cleanly via `doctor --fix`.
 2. **Zero Shell Interpolation & Lockfile Ownership (`INV-04`, `ADR-033`)**: `parseCommandArgv` parses strings or typed string argv arrays, rejects shell compound/redirection operators (`;`, `|`, `&`, `<`, `>`, `` ` ``, `$(`, `\n`, `\r`, `\0`) and direct shell interpreters (`sh`, `bash`, `zsh`, `cmd`, `powershell`, `env sh`), and executes via `execFileSync(..., { shell: false })` (resolving Windows `.bin/*.cmd` shims to their JS entries where available). `withFileLock` embeds a per-holder ownership token and uses serialized stale reclamation with `lstatSync` symlink safety.
 3. **Smart Stack Discovery & Node >= 22 Compatibility (`ADR-028`, `ADR-030`, `ADR-035`)**: `detectStack` detects the lockfile package manager (`pnpm`, `yarn`, `bun`, `npm`), existing test directories (`tests/`, `test/`, `__tests__/`, `src/`), and installed coverage runners (`./node_modules/.bin/vitest`, `./node_modules/.bin/jest`, `./node_modules/.bin/c8`) before falling back to native `node --test --experimental-test-coverage` with `"tests/**/*.test.mjs"`, and defaults Rust coverage to portable `cargo llvm-cov --lcov --output-path coverage/lcov.info`. `detectWorkspaceModules` expands recursive globstar (`**`) patterns via BFS (skipping dotfiles, `node_modules`, and symlinks, bounded to depth 8 and 256 dirs). Shared `stableJson` and `globSegmentToRegex` utilities live in Ring 0 (`io.mjs`) to eliminate Ring 0/1/2 duplication. `DEFAULT_QUALITY_GATE_CHECK` defaults to `"Sealit Quality Gate & Merge Receipt Verification"` for new adopters, and `isEngineOwnerRepo` checks both package name and engine repository markers (`bin/sealit.mjs`, `.claude-plugin/plugin.json`, or `package.json` engine `bin`/`main`).
 
@@ -2299,7 +2356,7 @@ URL: https://sealit.dev/security/specs/cap-04-single-path-measured-gate/
 - Commit-object `ChangeSet` (`diff-tree -r -z --raw --no-renames` and `diff-tree -r -p -U0 -M` via `ADR-020`; `diff-index` for advisory `coverage`/`mutation` commands) against effective base branch and real coverage/mutation reports on disk (`lcov.info`, `jacoco.xml`, `coverage.xml`, `cover.out`, summary-only `coverage-summary.json`/`jacoco.csv`, Stryker `mutation.json`, PITest `mutations.xml`, `mutants.out/outcomes.json`, `.mutmut-results.{json,txt}`, `go-mutesting.txt`).
 
 ## 2. Domain Rules
-1. **Clean Commit-Object Gate & Engine-Bound Cache (`ADR-020`, `ADR-028`)**: `runGate` refuses dirty working trees upfront (`DIRTY_WORKING_TREE: commit or stash before gating`), evaluates two deterministic modes (`docs-only` and `code`) strictly from committed trees, keys `gate-cache.json` (written under `withFileLock`) on `KERNEL_DIGEST`, effective `modulePolicy`, `baseSha`, `headSha`, and `treeSha`, and persists one `HEAD`-bound `session.lastGate` measurement object (`headSha`, `treeSha`, `specHash`, `adrHashes`, `diffCoveragePct`, `mutationPct`, `policySource`, `pendingExemptions`, `modules`, `passed`).
+1. **Clean Commit-Object Gate & Content-Tree-Bound Cache (`ADR-020`, `ADR-028`, `v0.4.0`)**: `runGate` refuses dirty working trees upfront (`DIRTY_WORKING_TREE: commit or stash before gating`), rejects git-tracked `.agent/.cache/gate-cache.json` files to prevent cache poisoning, evaluates two deterministic modes (`docs-only` and `code`) strictly from committed trees, keys `gate-cache.json` (written under `withFileLock`) on `KERNEL_DIGEST`, Node major version, effective `modulePolicy`, `baseTreeSha` (`computeContentTreeSha(baseSha)`), and `treeSha` (`computeContentTreeSha(headSha)`), and persists one `HEAD`-bound `session.lastGate` measurement object (`headSha`, `treeSha`, `specHash`, `adrHashes`, `diffCoveragePct`, `mutationPct`, `policySource`, `pendingExemptions`, `modules`, `passed`). Because `computeTreeHash` binds exact content trees `(baseTreeSha, treeSha)` rather than commit metadata, audit-only receipt commits, protected-branch merge commits, and CI workflows restoring `.agent/.cache/gate-cache.json` reuse verified module measurements safely while invalidating immediately on any content, base, policy, or engine change.
 2. **Fail-Closed Polyglot Per-Line Diff Coverage, Freshness & Vendored Engine Scope (`ADR-028`)**: Coverage and mutation reports whose `mtimeMs` predates execution start fail closed (`staleReport`). `parseCoverageReport` evaluates exact changed-hunk line hits across LCOV (`lcov.info`), Cobertura XML (`coverage.xml`), JaCoCo XML (`jacoco.xml`), and Go `cover.out`, failing closed on empty LCOV files (`EMPTY_REPORT`, `emptyReport: true`) and on summary-only formats (`coverage-summary.json`, `jacoco.csv`) whenever modified source files are evaluated against a numeric `diffCoverage` threshold. Changed production source files missing from the coverage report count executable lines as `0%` covered (`uncoveredSourceFiles`). In non-owner adopting repositories (`!isEngineOwnerRepo`), vendored `.agent/scripts/**` files are excluded from diff coverage and default/unmutated Stryker scope (while remaining governed by `GATE_POLICY_DRIFT` ADRs and diff secret scanning).
 3. **Polyglot Diff-Scoped Mutation, Hardened XML Parsing & Stable Exemptions (`ADR-021`, `ADR-028`, `ADR-030`, `ADR-033`)**: `buildMutationPlan` computes changed-hunk `file:start-end` targets across all ecosystems (expanding files promoted from non-source/test/doc paths via `git mv` to full-file scope). `parseMutationReport` matches multi-line mutant spans, handles real `go-mutesting` file output (with stable `GoMutant@line:col#hash` exemptions) and `mutmut results` summaries (flagging `diffScopedUnsupported: true` + warning under diff-scoped `targets` because `mutmut` summaries lack line coordinates), tracks `Ignored` (`// Stryker disable`) and coordinate-less unmatched mutants (failing closed instead of skipping as `diff-zero-mutants`), and rejects non-threshold runner crashes. Coverage parsers handle XML self-closing `<sourcefile/>`/`<class/>` tags, XML comments, BOMs, Windows case-insensitive paths, TypeScript `.d.ts`/`export interface` declarations, and comment-only diffs without unfair `repoLineCoverage` fallback.
 4. **Diff Secret Scanning (`ADR-033`)**: Added diff lines inside hunks (including lines starting with `++`) are scanned against high-confidence credential patterns (`ghp_`, `github_pat_`, `AKIA`, `sk_live_`, OpenAI/Anthropic keys, PEM private keys, Slack tokens, `SEALIT_RECEIPT_KEY`) and committed `.agent/.receipt-key`/`.env` files are rejected before passing the gate or `pre-push`.
@@ -2324,9 +2381,9 @@ URL: https://sealit.dev/security/specs/cap-05-cryptographic-merge-receipts/
 - Passing `session.lastGate` measurement bound to clean `HEAD` (`headSha` and `treeSha`), recorded `session.peerReview` approval, signing credential (asymmetric OpenSSH key via `SEALIT_SIGNING_KEY` / `git config user.signingkey` when `.agent/allowed_signers` is configured, or shared `HMAC-SHA256` key via `SEALIT_RECEIPT_KEY` / `SDLC_RECEIPT_KEY` / gitignored `0600` `.agent/.receipt-key`), and audit store (`docs/audit/records/YYYY/MM/<id>.json` and/or `docs/AUDIT_CHAIN.jsonl`).
 
 ## 2. Domain Rules
-1. **Checked Format Versions & Per-Record Conflict-Free Audit Storage (`ADR-037`)**: Audit records and Stage 7 receipts carry an explicit checked format `version` (`0.2.0`, accepting `0.1.0` and legacy unversioned JSONL records while rejecting unknown versions). Freshly initialized and migrated (`sealit audit migrate --write`) repositories write one immutable SHA-256-verified JSON file per audit event under `docs/audit/records/YYYY/MM/<id>.json`, eliminating parallel-PR merge conflicts without custom Git merge drivers; legacy `docs/AUDIT_CHAIN.jsonl` ledgers freeze via an `EPOCH_CHECKPOINT` (`frozen: true`) archive hop, and `verifyGateReceipt` rejects any modification, rename, non-`100644` mode, or deletion of historical record files.
-2. **Stage 7 Receipt Invariants & Atomic `--commit` Seal (`ADR-028`, `ADR-037`)**: `issueGateReceipt` embeds `version`, `baseSha`, `headSha`, `treeSha`, and `treeDelta` (`[{ path, meta }]`), refusing dirty working trees, non-matching `lastGate.headSha` or `lastGate.treeSha`, stale `specHash` or `adrHashes`, missing/rejected reviews, below-threshold coverage/mutation measurements, or git-tracked `.agent/.receipt-key` / `.env` files. Passing `--commit` to `review record --verdict approve` or `receipt` atomically stages and commits the new audit artifact (`docs/audit/records/` or `docs/AUDIT_CHAIN.jsonl`) through the normal `pre-commit` hook, verifies the new `HEAD` receipt, and returns `prBody`.
-3. **Dual-Mode Asymmetric `SSHSIG`, Stale-Branch Squash Verification & Replay Hardening (`ADR-028`, `ADR-031`, `ADR-033`, `ADR-037`)**: `verifyGateReceipt` validates the audit store, canonicalizes `targetSha` strictly as a commit (`^{commit}`), rejects orphan commits when base history exists, blocks replay of receipts already present in `baseChain` or `trustAnchorCommit`, never trusts untrusted PR `.agent/allowed_signers` when verifying against an existing base anchor, and passes `-O verify-time` for historical `SSHSIG` key rotation longevity. On protected branches, `verifySingleParentCleanSquash` verifies single-parent squash merges of stale sealed branches (even after source branch deletion and GC via `baseSha` + `treeDelta` hashed against `receipt.treeSha`) whenever the squash commit tree equals a clean 3-way content merge of `(mergeBase, sqParent, sealedTree)` and preserves all prior audit records.
+1. **Checked Format Versions, Off-Tree `refs/notes/sealit` Storage & Per-Record Audit Store (`ADR-037`, `v0.4.0`)**: Audit records and Stage 7 merge receipts carry an explicit checked format `version` (`0.2.0`, accepting `0.1.0` and legacy unversioned JSONL records while rejecting unknown versions). Receipts support three interoperable stores verified simultaneously by `verifyGateReceipt`: off-tree Git notes under `refs/notes/sealit` (eliminating `"seal receipt"` audit-only commits on `main`, synced automatically on `pre-push` and fetched in CI), per-record SHA-256-verified JSON files under `docs/audit/records/YYYY/MM/<id>.json`, and in-toto/standalone attestation JSON envelopes under `.agent/attestations/` or `docs/audit/attestations/` (plus legacy `docs/AUDIT_CHAIN.jsonl` frozen via `EPOCH_CHECKPOINT` on `sealit audit migrate --write`). `verifyGateReceipt` rejects any modification, rename, non-`100644` mode, or deletion of committed historical record files and any malformed or tampered `refs/notes/sealit` note blob.
+2. **Stage 7 Receipt Invariants, Off-Tree Note Issuance & Atomic `--commit` Seal (`ADR-028`, `ADR-037`, `v0.4.0`)**: `issueGateReceipt` embeds `version`, `baseSha`, `headSha`, `treeSha`, and `treeDelta` (`[{ path, meta }]`), refusing dirty working trees, non-matching `lastGate.headSha` or `lastGate.treeSha`, stale `specHash` or `adrHashes`, missing/rejected reviews, below-threshold coverage/mutation measurements, or git-tracked `.agent/.receipt-key` / `.env` files. When `receipts.storage` is `"notes"` (or `--notes` is passed), `issueGateReceipt` and `review record --verdict approve` write the signed `v0.2.0` receipt record directly to `refs/notes/sealit` on `HEAD` without creating an extra commit; when using committed file storage (`"records"` or `"both"`), passing `--commit` atomically stages and commits the new audit artifact (`docs/audit/records/` or `docs/AUDIT_CHAIN.jsonl`) through `pre-commit`, verifies the resulting `HEAD`, and returns `prBody`.
+3. **Dual-Mode Asymmetric `SSHSIG`, Merge/Squash/Rebase Verification Across `EPOCH_CHECKPOINT` & Replay Hardening (`ADR-028`, `ADR-031`, `ADR-033`, `ADR-037`, `v0.4.0`)**: `verifyGateReceipt` validates all active audit stores, canonicalizes `targetSha` strictly as a commit (`^{commit}`), rejects orphan commits when base history exists, blocks replay of committed or `refs/notes/sealit` receipts already present on `baseChain` / `trustAnchorCommit` ancestry, never trusts untrusted PR `.agent/allowed_signers` when verifying against an existing base anchor, and passes `-O verify-time` for historical `SSHSIG` key rotation longevity. Across 2-parent merges, single-parent squash merges, and linear multi-commit rebases onto protected branches, `verifySingleParentCleanSquash` and `preservesLedgerRecords` forward `{ repoRoot, commitRef }` into `extendsLedgerStrict` / `verifyCheckpointContinuity` (so `EPOCH_CHECKPOINT` and `audit migrate` boundaries verify identically across fresh, stale, and migrated branches) and validate clean 3-way content merges `(mergeBase, protectedBase, sealedTree) == targetTree`.
 
 4. **Concurrent-PR Audit Chain Reindex, 3-Way Git Merge Driver & Chained Checkpoints (`ADR-030`, `ADR-035`)**: `sealit audit reindex [--base <branch>] [--write]` and `sealit audit merge-driver <base> <ours> <theirs>` deterministically re-link branch-local records onto an updated base `docs/AUDIT_CHAIN.jsonl`, recomputing sequential `index`, `previousHash`, and `currentHash` while preserving `timestamp`, `event`, and signed `metadata` verbatim so existing `SSHSIG` / `HMAC-SHA256` receipt signatures remain valid, and failing closed on corrupted chains or truncated ancestor history. `checkpointAuditChain({ write: true })` reads, verifies, archives, and rewrites the ledger entirely inside `.audit-chain.lock`, and `verifyCheckpointContinuity` traverses chained `EPOCH_CHECKPOINT` archives recursively (bounded by `maxDepth` with cycle detection) so consecutive checkpoints stay verifiable against both original and intermediate base chains.
 
@@ -2350,7 +2407,7 @@ URL: https://sealit.dev/security/specs/cap-06-canonical-skills-and-installer/
 ## 2. Domain Rules
 1. **Single Tracked Skill Source, Harness Neutrality & Plugin Parity**: Only `.agent/skills/{sealit,sealit-spec,sealit-adr,sealit-tdd,sealit-gate,sealit-flow}/{SKILL.md,agents/openai.yaml}` are tracked in git; `.claude-plugin/plugin.json` lists all 6 canonical skill directories as an explicit array matching `package.json` version. Canonical `SKILL.md` files omit non-standard `tools:` frontmatter, use harness-neutral subagent phrasing, and include a `.agent/sealit-config.json` kernel check (`sealit-spec`, `sealit-adr`, `sealit-tdd` run standalone with native repo tools without claiming kernel measurements; `sealit-gate` and `sealit-flow` stop and offer `/sealit init`; `sealit` bootstraps `init`/`doctor` via `npx --yes @sealit/cli` (or `npx --yes github:fmatar/sealit`)). `sealit` sets `disable-model-invocation: true` (`allow_implicit_invocation: false`), while the 5 workflow skills remain model-invocable. Local installer targets map `claude` and `copilot` to `.claude/skills`, `cursor` to `.cursor/skills`, and `codex` to `.codex/skills` (deduplicated), while `--global` `antigravity` targets `~/.gemini/config/skills` and prunes legacy `~/.gemini/antigravity/skills/{sealit*,sdlc*}`.
 2. **Strict `sealit*` Namespace Isolation, `npx skills` Coexistence & Retirement Pruning**: `installFramework` prunes all 14 retired `sdlc*` skills (`sdlc`, `sdlc-spec`, `sdlc-adr`, `sdlc-tdd`, `sdlc-gate`, `sdlc-flow`, `sdlc-doctor`, `sdlc-product`, `sdlc-release`, `sdlc-status`, `sdlc-wiki`, `sdlc-initialize`, `sdlc-review`, `sdlc-test`) and legacy `.cursor/rules/{sealit,sdlc,agentic-sdlc}*.mdc` files while leaving all unrelated user skills untouched, and scopes `PLG1` plugin-manifest checks strictly to Sealit's own `.claude-plugin/plugin.json`. Global `--global` installs bundle `scripts/`, `schemas/`, `skills/`, and `templates/` under `$HOME/.sealit/` so `init` invoked from a global install scaffolds complete repositories.
-3. **SSHSIG-by-Default Onboarding, Starter ADR Seeding, Upgrade & SHA-Pinned Polyglot CI (`ADR-028`, `ADR-030`, `ADR-031`, `ADR-033`, `ADR-037`)**: All file/directory writes unlink pre-existing symlinks (`lstatSync().isSymbolicLink()`) before writing. On fresh adoption, `installFramework` defaults to OpenSSH `SSHSIG` (`.agent/allowed_signers`, preferring hardware `sk-*` keys) whenever an SSH public key exists (`--hmac` opts into symmetric `.agent/.receipt-key` with an agent-cohabitation warning), scaffolds `docs/audit/records/.gitkeep`, and seeds + cryptographically signs `ADR-001` (`Adopt Sealit verification kernel`) when a usable signing key is present so onboarding proceeds directly from `init` to `gate` and `seal`. `upgradeFramework` (`sealit upgrade`) refreshes vendored `.agent/scripts`, schemas, skills, hooks, and CI workflows without overwriting `.agent/sealit-config.json` and pre-fills a `pending_approval` architectural ADR covering modified governed files. `buildQualityGateWorkflow` pins every GitHub Action `uses:` directive to a full 40-character commit SHA, points fork PRs to `sealit fork-pr`, and emits `pnpm`/`yarn`/`bun`/Python/Go/Rust (`llvm-tools-preview`)/Java toolchain steps strictly after pre-install receipt verification; `buildGitLabCIWorkflow` likewise provisions Python, Go, Rust, and Java toolchains strictly inside `sealit-gate` after `sealit-verify`.
+3. **4-Level Adoption Ladder (`init --level`, `upgrade --level`, `--uninstall`), Level 1 Agent Hooks & SHA-Pinned Polyglot CI (`ADR-028`, `ADR-037`, `v0.4.0`)**: All file/directory writes unlink pre-existing symlinks (`lstatSync().isSymbolicLink()`) before writing. `sealit init --level check|agent|drift|proof` (default `agent` on fresh CLI onboarding, with interactive one-sentence level explanations) installs only the chosen level: Level `0` (`check`) writes SHA-pinned `.github/workflows/sealit-check.yml` (`fmatar/sealit-action`); Level `1` (`agent`) installs `.agent/sealit-config.json` (`"level": 1`), skills, Claude Code `Stop` (`sealit check --fail-on survived --format text`) + `PreToolUse`/deny rules in `.claude/settings.json`, and Cursor/agent rules without installing Git commit-blocking hooks; Level `2` (`drift`) adds `.archlens/policy.json`, ADR signing anchor + starter `ADR-001`, `pre-push` drift/secret hook, and drift CI workflow; Level `3` (`proof`) installs full protected-branch hooks (defaulting `branching` to `"trunk"` when no `develop` branch exists and `receipts` to `{ requireForDocsOnly: false, storage: "notes" }`), `SSHSIG` `.agent/allowed_signers` (preferring `sk-*` keys; `--hmac` fallback), and SHA-pinned pre-install verification CI workflows that fetch `refs/notes/sealit` and cache/reuse `.agent/.cache/gate-cache.json` + `reports/stryker*-incremental.json`. `sealit upgrade [--level <n>]` steps up adoption levels cleanly (drafting a `pending_approval` ADR only when moving to Level `2+`), and `sealit init --uninstall` (`uninstallFramework`) removes Sealit-managed files, rules blocks, and hook blocks cleanly while preserving user hook commands.
 4. **Read-Only Doctor, Hardware-Key Advisory & Skill Audit (`ADR-037`)**: `runDoctor({ fix: false })` and `auditSkills` inspect runtime, git, config schema, `.archlens/policy.json`, hook SHA-256 digests, CI workflow freshness (including unpinned legacy `actions/checkout@v*` / `actions/setup-node@v*` refs), signing key status (emitting a non-blocking `hardwareKeyWarning` when `.agent/allowed_signers` contains no hardware `sk-*` principal, and `gh secret set SEALIT_RECEIPT_KEY` only when a usable `.agent/.receipt-key` file exists), skill frontmatter/line caps (`<= 160` lines), allowlisted `npx` packages (`RP1`), `agents/openai.yaml` invocation parity, `.claude-plugin/plugin.json` version/skills parity, and audit store integrity without mutating disk or `process.env`.
 
 ## 3. Outputs & Acceptance Criteria
