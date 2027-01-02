@@ -46,6 +46,7 @@ const rawReceiptJson = JSON.stringify(
       </button>
     </div>
 
+    <div class="receipt-panels">
     <div class="receipt-panel" role="tabpanel" data-panel="prompt">
       <pre class="receipt-code"><code><span class="c"># What YOU type in Claude Code, Antigravity, Cursor, or Codex:</span>
 <span class="v">/sealit-flow</span> Add token-bucket rate limiting to POST /api/login
@@ -113,6 +114,7 @@ node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" \
         Every PR description automatically attaches measured coverage &amp; mutation scores, the signed receipt ID, and a <strong>One-Way vs. Two-Way Door</strong> blast-radius summary for fast human review.
       </p>
     </div>
+    </div>
 
     <div class="receipt-foot">
       <span class="receipt-foot-anchor">
@@ -134,7 +136,9 @@ node "$TRUSTED_DIR/.agent/scripts/sealit-engine.mjs" \
         const target = tab.getAttribute('data-tab');
         tabs.forEach((t) => t.setAttribute('aria-selected', String(t === tab)));
         panels.forEach((p) => {
-          p.toggleAttribute('hidden', p.getAttribute('data-panel') !== target);
+          const isActive = p.getAttribute('data-panel') === target;
+          p.toggleAttribute('hidden', !isActive);
+          p.inert = !isActive;
         });
         if (badge && tab.getAttribute('data-badge')) {
           badge.textContent = tab.getAttribute('data-badge');
